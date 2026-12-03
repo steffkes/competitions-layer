@@ -1,0 +1,46 @@
+[
+  {
+    "name": ["Eskalation", "Frankfurt"],
+    "url": "//www.eskalation-frankfurt.de",
+    "logo": "eskalation",
+    "date": "Februar '27"
+  },
+  {
+    "name": ["Fire Trail", "Immenstadt"],
+    "url": "//www.fire-trail-immenstadt.de",
+    "logo": "fire-trail",
+    "date": "Sa, 08.05.27",
+    "tag": "is-info"
+  },
+  {
+    "name": ["Münsterturmlauf", "Ulm"],
+    "url": "//muensterturmlauf-ulm.gelungen.es",
+    "logo": "muensterturmlauf",
+    "date": "Sa, 19.06.27",
+    "tag": "is-info"
+  },
+  {
+    "name": ["Eskalation", "Essen"],
+    "url": "//www.eskalation-essen.de",
+    "logo": "eskalation",
+    "date": "Sommer '27"
+  },
+  {
+    "name": ["Munich", "Sunrise"],
+    "url": "//www.munich-sunrise.de",
+    "logo": "munich-sunrise",
+    "date": "Auch wieder '27"
+  },
+  {
+    "name": ["One Left", "Mannheim"],
+    "logo": "eskalation",
+    "date": "Irgendwann '27"
+  },
+  {
+    "name": ["Fire Trail", "Nesselwang"],
+    "url": "//www.fire-trail-nesselwang.de",
+    "logo": "fire-trail",
+    "date": "Sa, 16.10.27",
+    "tag": "is-info"
+  }
+]

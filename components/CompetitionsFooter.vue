@@ -104,54 +104,27 @@ import munichSunrise from "../assets/competitions/munich-sunrise.svg";
 import schachmatt from "../assets/competitions/schachmatt-ulm.svg";
 import schanzenlauf from "../assets/competitions/schanzenlauf-oberstdorf.svg";
 import firefighterCompetitions from "../assets/firefighter-competitions.svg";
+import bundled from "../competitions.json";
+
+// Logos ship with the layer; competitions.json refers to them by key.
+const logos = {
+  eskalation,
+  "fire-trail": fireTrail,
+  muensterturmlauf,
+  "munich-sunrise": munichSunrise,
+  "schachmatt-ulm": schachmatt,
+  "schanzenlauf-oberstdorf": schanzenlauf,
+};
 
 // in chronological order; tag: is-success = bestätigt, is-info = vorläufig, ohne = alles andere
-const competitions = [
-  {
-    name: ["Eskalation", "Frankfurt"],
-    url: "//www.eskalation-frankfurt.de",
-    logo: eskalation,
-    date: "Februar '27",
-  },
-  {
-    name: ["Fire Trail", "Immenstadt"],
-    url: "//www.fire-trail-immenstadt.de",
-    logo: fireTrail,
-    date: "Sa, 08.05.27",
-    tag: "is-info",
-  },
-  {
-    name: ["Münsterturmlauf", "Ulm"],
-    url: "//muensterturmlauf-ulm.gelungen.es",
-    logo: muensterturmlauf,
-    date: "Sa, 19.06.27",
-    tag: "is-info",
-  },
-  {
-    name: ["Eskalation", "Essen"],
-    url: "//www.eskalation-essen.de",
-    logo: eskalation,
-    date: "Sommer '27",
-  },
-  {
-    name: ["Munich", "Sunrise"],
-    url: "//www.munich-sunrise.de",
-    logo: munichSunrise,
-    date: "Auch wieder '27",
-  },
-  {
-    name: ["One Left", "Mannheim"],
-    logo: eskalation,
-    date: "Irgendwann '27",
-  },
-  {
-    name: ["Fire Trail", "Nesselwang"],
-    url: "//www.fire-trail-nesselwang.de",
-    logo: fireTrail,
-    date: "Sa, 16.10.27",
-    tag: "is-info",
-  },
-];
+// Loaded at runtime (see server/api/competitions.get.ts), bundled copy as fallback.
+const { data } = await useFetch("/api/competitions", {
+  key: "competitions",
+  default: () => bundled,
+});
+const competitions = computed(() =>
+  (data.value ?? bundled).map((c) => ({ ...c, logo: logos[c.logo] ?? eskalation })),
+);
 
 const { mail, event, imprint } = defineProps(["event", "mail", "imprint"]);
 
