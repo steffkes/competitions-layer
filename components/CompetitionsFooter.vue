@@ -117,7 +117,8 @@ const competitions = [
     name: ["Fire Trail", "Immenstadt"],
     url: "//www.fire-trail-immenstadt.de",
     logo: fireTrail,
-    date: "Mai '27",
+    date: "Sa, 08.05.27",
+    tag: "is-info",
   },
   {
     name: ["Münsterturmlauf", "Ulm"],
@@ -147,7 +148,8 @@ const competitions = [
     name: ["Fire Trail", "Nesselwang"],
     url: "//www.fire-trail-nesselwang.de",
     logo: fireTrail,
-    date: "Oktober '27",
+    date: "Sa, 16.10.27",
+    tag: "is-info",
   },
 ];
 
