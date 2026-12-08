@@ -1,6 +1,6 @@
 <template>
   <footer class="footer p-0 kontakt-footer">
-    <section class="section" :class="{ 'pb-0': imprint }">
+    <section class="section pb-0">
       <div class="container is-max-desktop">
         <div class="columns is-mobile">
           <div class="column is-4-mobile is-2-tablet">
@@ -32,10 +32,10 @@
       </div>
     </section>
 
-    <div v-if="imprint" class="px-5">
+    <div class="px-5">
       <div class="container is-max-desktop">
       <p class="has-text-right imprint">
-        <a :href="imprint" class="has-text-grey-light">Impressum</a>
+        <a :href="IMPRINT" class="has-text-grey-light">Impressum</a>
       </p>
       </div>
     </div>
@@ -126,7 +126,10 @@ const competitions = computed(() =>
   (data.value ?? bundled).map((c) => ({ ...c, logo: logos[c.logo] ?? eskalation })),
 );
 
-const { mail, event, imprint } = defineProps(["event", "mail", "imprint"]);
+// Das Impressum wird zentral bei Gelungenes gepflegt und gilt für alle Seiten.
+const IMPRINT = "https://www.gelungen.es/impressum";
+
+const { mail, event } = defineProps(["event", "mail"]);
 
 const mailAddress = computed(() =>
   (event?.organizer.email ?? mail).replace("mailto:", ""),
