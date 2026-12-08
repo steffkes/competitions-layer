@@ -33,10 +33,14 @@
     </section>
 
     <div class="px-5">
-      <div class="container is-max-desktop">
-      <p class="has-text-right imprint">
-        <a :href="IMPRINT" class="has-text-grey-light">Impressum</a>
-      </p>
+      <div class="container is-max-desktop absender">
+        <p>
+          {{ eventName }} ist ein Format von
+          <a href="https://www.gelungen.es" class="gelungenes-wortmarke"
+            >Gelungenes</a
+          >.
+        </p>
+        <a :href="IMPRINT">Impressum</a>
       </div>
     </div>
   </footer>
@@ -49,6 +53,7 @@
             v-for="c in competitions"
             :key="c.name.join(' ')"
             class="cell has-text-centered"
+            :class="{ 'is-cancelled': c.cancelled }"
             style="justify-self: center"
           >
             <component :is="c.url ? 'a' : 'div'" :href="c.url" class="name">
@@ -62,34 +67,26 @@
           </div>
         </div>
 
-        <div class="hinweise">
-          <div class="hinweis">
-            <img :src="schachmatt" alt="" />
-            <p>
-              <a href="//www.schachmatt-ulm.de">Schachmatt Ulm</a>
-              findet nicht mehr statt.
-              <a href="//www.schachmatt-mannheim.de">Schachmatt Mannheim</a>
-              wird es nicht geben – dafür kommt One Left Mannheim.
-            </p>
-          </div>
-          <div class="hinweis">
-            <img :src="firefighterCompetitions" alt="" />
-            <p>
-              <a href="//firefighter-competitions.gelungen.es"
-                >Firefighter Competitions</a
-              >
-              – wo sich die Feuerwehr-Wettkampfszene trifft.
-            </p>
-          </div>
-          <div class="hinweis">
+        <div class="meta">
+          <p class="ursprung">
             <img :src="schanzenlauf" alt="" />
-            <p>
+            <span>
               Alles begann 2023 mit dem
               <a href="//www.schanzenlauf-oberstdorf.de"
                 >Schanzenlauf Oberstdorf</a
               >.
-            </p>
-          </div>
+            </span>
+          </p>
+
+          <p class="ursprung kalender">
+            <img :src="firefighterCompetitions" alt="" />
+            <span>
+              Gelistet bei
+              <a href="//firefighter-competitions.gelungen.es"
+                >Firefighter Competitions</a
+              >
+            </span>
+          </p>
         </div>
       </div>
     </section>
@@ -123,13 +120,19 @@ const { data } = await useFetch("/api/competitions", {
   default: () => bundled,
 });
 const competitions = computed(() =>
-  (data.value ?? bundled).map((c) => ({ ...c, logo: logos[c.logo] ?? eskalation })),
+  (data.value ?? bundled).map((c) => ({
+    ...c,
+    logo: logos[c.logo] ?? eskalation,
+  })),
 );
 
 // Das Impressum wird zentral bei Gelungenes gepflegt und gilt für alle Seiten.
 const IMPRINT = "https://www.gelungen.es/impressum";
 
-const { mail, event } = defineProps(["event", "mail"]);
+const { mail, event, name } = defineProps(["event", "mail", "name"]);
+
+// "<Eventname> ist ein Format von Gelungenes" (siehe DACHMARKE.md)
+const eventName = computed(() => name ?? event?.name ?? "Diese Veranstaltung");
 
 const mailAddress = computed(() =>
   (event?.organizer.email ?? mail).replace("mailto:", ""),
@@ -142,9 +145,6 @@ const mailDomain = computed(() => mailAddress.value.split("@")[1]);
 .kontakt-footer {
   background: transparent;
 }
-.imprint {
-  padding: 1.5rem 0 0.25rem;
-}
 .kontakt {
   display: inline-flex;
   gap: 0.4em;
@@ -155,35 +155,80 @@ const mailDomain = computed(() => mailAddress.value.split("@")[1]);
 #events .name span {
   display: block;
 }
-.hinweise {
+.meta {
   border-top: 1px solid #e5e5e5;
   padding-top: 1.5rem;
-  display: grid;
-  gap: 0.75rem;
-}
-.hinweis {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
   font-size: 0.8rem;
-  line-height: 1.5;
+  line-height: 1.6;
   color: #9a9a9a;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 2rem;
+  align-items: start;
 }
-.hinweis img {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  filter: grayscale(1);
-  opacity: 0.6;
+@media screen and (max-width: 768px) {
+  .meta {
+    grid-template-columns: 1fr;
+  }
 }
-.hinweis a {
+.meta a {
   color: #6a6a6a;
   text-decoration: underline;
   text-decoration-color: #d0d0d0;
   text-underline-offset: 2px;
 }
-.hinweis a:hover {
+.meta a:hover {
   color: #363636;
+}
+.ursprung {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.ursprung img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.absender {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1.5rem 0 0.25rem;
+  color: #b5b5b5;
+}
+.absender p {
+  text-align: right;
+}
+.absender a {
+  color: #9a9a9a;
+}
+.absender a:hover {
+  color: #363636;
+}
+.kalender {
+  justify-content: flex-end;
+}
+@media screen and (max-width: 768px) {
+  .kalender {
+    justify-content: flex-start;
+  }
+}
+.gelungenes-wortmarke {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none !important;
+}
+#events .is-cancelled img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+#events .is-cancelled .name span {
+  text-decoration: line-through;
+  color: #9a9a9a;
 }
 </style>
