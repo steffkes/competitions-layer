@@ -1,5 +1,13 @@
 [
   {
+    "name": ["Schachmatt", "Ulm"],
+    "url": "//www.schachmatt-ulm.de",
+    "logo": "schachmatt-ulm",
+    "date": "Abgesagt",
+    "tag": "is-danger is-light",
+    "cancelled": true
+  },
+  {
     "name": ["Eskalation", "Frankfurt"],
     "url": "//www.eskalation-frankfurt.de",
     "logo": "eskalation",
