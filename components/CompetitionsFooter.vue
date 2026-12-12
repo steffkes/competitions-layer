@@ -98,6 +98,7 @@ import eskalation from "../assets/competitions/eskalation.svg";
 import fireTrail from "../assets/competitions/fire-trail-nesselwang.svg";
 import muensterturmlauf from "../assets/competitions/muensterturmlauf-ulm.svg";
 import munichSunrise from "../assets/competitions/munich-sunrise.svg";
+import platzhalter from "../assets/competitions/platzhalter.svg";
 import schachmatt from "../assets/competitions/schachmatt-ulm.svg";
 import schanzenlauf from "../assets/competitions/schanzenlauf-oberstdorf.svg";
 import firefighterCompetitions from "../assets/firefighter-competitions.svg";
@@ -109,6 +110,7 @@ const logos = {
   "fire-trail": fireTrail,
   muensterturmlauf,
   "munich-sunrise": munichSunrise,
+  platzhalter,
   "schachmatt-ulm": schachmatt,
   "schanzenlauf-oberstdorf": schanzenlauf,
 };
@@ -122,7 +124,7 @@ const { data } = await useFetch("/api/competitions", {
 const competitions = computed(() =>
   (data.value ?? bundled).map((c) => ({
     ...c,
-    logo: logos[c.logo] ?? eskalation,
+    logo: logos[c.logo] ?? platzhalter,
   })),
 );
 
