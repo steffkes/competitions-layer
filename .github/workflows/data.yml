@@ -1,0 +1,21 @@
+# Prüft data/: Schema, Kalendertage, Logos und ob Prüfer und Typen zum Schema
+# passen. Die Seiten laden data/ live – was hier rot wird, würde sonst still
+# durch die eingebaute Kopie ersetzt.
+name: Daten prüfen
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/data.mjs

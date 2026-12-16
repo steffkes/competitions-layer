@@ -63,7 +63,7 @@
 
               <span v-for="part in c.name" :key="part">{{ part }}</span>
             </component>
-            <span class="tag mt-1" :class="c.tag">{{ c.date }}</span>
+            <span v-if="c.label" class="tag mt-1" :class="c.tag">{{ c.label }}</span>
           </div>
         </div>
 
@@ -94,37 +94,47 @@
 </template>
 
 <script setup>
-import eskalation from "../assets/competitions/eskalation.svg";
-import fireTrail from "../assets/competitions/fire-trail-nesselwang.svg";
-import muensterturmlauf from "../assets/competitions/muensterturmlauf-ulm.svg";
-import munichSunrise from "../assets/competitions/munich-sunrise.svg";
 import platzhalter from "../assets/competitions/platzhalter.svg";
-import schachmatt from "../assets/competitions/schachmatt-ulm.svg";
 import schanzenlauf from "../assets/competitions/schanzenlauf-oberstdorf.svg";
 import firefighterCompetitions from "../assets/firefighter-competitions.svg";
-import bundled from "../competitions.json";
 
-// Logos ship with the layer; competitions.json refers to them by key.
-const logos = {
-  eskalation,
-  "fire-trail": fireTrail,
-  muensterturmlauf,
-  "munich-sunrise": munichSunrise,
-  platzhalter,
-  "schachmatt-ulm": schachmatt,
-  "schanzenlauf-oberstdorf": schanzenlauf,
-};
-
-// in chronological order; tag: is-success = bestätigt, is-info = vorläufig, ohne = alles andere
-// Loaded at runtime (see server/api/competitions.get.ts), bundled copy as fallback.
+// Daten (inkl. Logos) kommen zur Laufzeit aus data/ im Layer-Repo, siehe
+// server/utils/competitions.ts. Wie sie aussehen, legt nur diese Datei fest.
 const { data } = await useFetch("/api/competitions", {
   key: "competitions",
-  default: () => bundled,
+  default: () => [],
 });
+
+// Status -> Bulma-Tag; ohne Status bleibt der Tag neutral grau
+const TAG = {
+  confirmed: "is-success",
+  tentative: "is-info",
+  cancelled: "is-danger is-light",
+};
+
+const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+// "2027-02-27" -> "Sa, 27.02.27" (rein aus dem String, keine Zeitzone im Spiel)
+function datum(iso) {
+  const [j, m, t] = iso.split("-").map(Number);
+  const tag = WOCHENTAG[new Date(Date.UTC(j, m - 1, t)).getUTCDay()];
+  const zwei = (n) => String(n).padStart(2, "0");
+  return `${tag}, ${zwei(t)}.${zwei(m)}.${zwei(j % 100)}`;
+}
+
+function label(c) {
+  if (c.status === "cancelled") return "Abgesagt";
+  if (c.date) return datum(c.date);
+  return c.when ?? "";
+}
+
 const competitions = computed(() =>
-  (data.value ?? bundled).map((c) => ({
+  data.value.map((c) => ({
     ...c,
-    logo: logos[c.logo] ?? platzhalter,
+    logo: c.logo ?? platzhalter,
+    cancelled: c.status === "cancelled",
+    tag: TAG[c.status] ?? "",
+    label: label(c),
   })),
 );
 

@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/steffkes/competitions-layer/main/data/competitions.schema.json",
+  "title": "Veranstaltungen im Footer",
+  "description": "Nur Daten. Wie etwas aussieht (Farben, \"Abgesagt\", Datumsformat), legt components/CompetitionsFooter.vue fest.",
+  "type": "object",
+  "required": ["competitions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "competitions": {
+      "description": "In der Reihenfolge, in der der Footer sie zeigt.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/competition" }
+    }
+  },
+  "definitions": {
+    "competition": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "not": {
+        "description": "Entweder ein Datum oder ein freier Text, nicht beides.",
+        "required": ["date", "when"]
+      },
+      "properties": {
+        "name": {
+          "description": "Name, eine Zeile pro Eintrag, z. B. [\"Eskalation\", \"Frankfurt\"].",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "\\S" }
+        },
+        "url": {
+          "description": "Link zur Seite, z. B. \"//www.eskalation-frankfurt.de\". Ohne url ist der Eintrag nicht klickbar.",
+          "type": "string",
+          "pattern": "^(https?:)?//\\S+$"
+        },
+        "logo": {
+          "description": "Dateiname in data/logos. Ohne Logo zeigt der Footer den Platzhalter.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.svg$"
+        },
+        "alt": {
+          "description": "Alt-Text fürs Logo, sonst \"Logo <Name>\".",
+          "type": "string"
+        },
+        "date": {
+          "description": "Datum der Veranstaltung, JJJJ-MM-TT. Der Footer zeigt daraus \"Sa, 27.02.27\".",
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+        },
+        "when": {
+          "description": "Freier Text, solange es kein Datum gibt, z. B. \"Sommer '27\".",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "description": "confirmed = bestätigt (grün), tentative = vorläufig (blau), cancelled = abgesagt. Ohne Status: neutral grau.",
+          "enum": ["confirmed", "tentative", "cancelled"]
+        }
+      }
+    }
+  }
+}
