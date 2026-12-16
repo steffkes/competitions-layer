@@ -5,5 +5,8 @@
   "devDependencies": {
     "ajv": "^8.17.1",
     "json-schema-to-typescript": "^16.0.0"
+  },
+  "dependencies": {
+    "uqr": "^0.1.3"
   }
 }

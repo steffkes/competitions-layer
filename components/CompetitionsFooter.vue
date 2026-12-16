@@ -24,6 +24,22 @@
               >
             </p>
           </div>
+          <!-- Am Desktop kann man weder anrufen noch speichern: Kontakt fürs Handy.
+               Auf Touch-Geräten lassen sich Mail und Telefon direkt antippen. -->
+          <div v-if="kontaktQr" class="column is-narrow is-hidden-touch">
+            <figure class="kontakt-qr">
+              <img
+                :src="kontaktQr"
+                :alt="`QR-Code: ${event.organizer.name} als Kontakt speichern`"
+                class="is-block ml-auto"
+                width="96"
+                height="96"
+              />
+              <figcaption class="has-text-grey has-text-right is-size-7">
+                Kontakt speichern
+              </figcaption>
+            </figure>
+          </div>
         </div>
 
         <p v-if="$slots.default" class="is-size-6 has-text-grey-light">
@@ -32,7 +48,7 @@
       </div>
     </section>
 
-    <div class="px-5">
+    <div class="section py-0">
       <div class="container is-max-desktop absender">
         <p>
           {{ eventName }} ist ein Format von
@@ -94,6 +110,7 @@
 </template>
 
 <script setup>
+import { renderSVG } from "uqr";
 import platzhalter from "../assets/competitions/platzhalter.svg";
 import schanzenlauf from "../assets/competitions/schanzenlauf-oberstdorf.svg";
 import firefighterCompetitions from "../assets/firefighter-competitions.svg";
@@ -149,6 +166,28 @@ const eventName = computed(() => name ?? event?.name ?? "Diese Veranstaltung");
 const mailAddress = computed(() =>
   (event?.organizer.email ?? mail).replace("mailto:", ""),
 );
+// vCard 3.0 direkt im QR-Code: die Handy-Kamera bietet "Kontakt hinzufügen" an,
+// ohne Internet und ohne Download. Bewusst knapp, damit der Code grob bleibt.
+const vcardText = (s) => s.replace(/[\\,;]/g, "\\$&");
+const kontaktQr = computed(() => {
+  const person = event?.organizer;
+  if (!person?.telephone) return null;
+  const teile = person.name.split(" ");
+  const vcard = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N:${vcardText(teile.pop())};${vcardText(teile.join(" "))};;;`,
+    `FN:${vcardText(person.name)}`,
+    `ORG:${vcardText(eventName.value)}`,
+    `TEL;TYPE=CELL:${person.telephone}`,
+    `EMAIL:${mailAddress.value}`,
+    event.url && `URL:${event.url}`,
+    "END:VCARD",
+  ];
+  const svg = renderSVG(vcard.filter(Boolean).join("\r\n"));
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+});
+
 const mailLocal = computed(() => mailAddress.value.split("@")[0]);
 const mailDomain = computed(() => mailAddress.value.split("@")[1]);
 </script>
@@ -156,6 +195,14 @@ const mailDomain = computed(() => mailAddress.value.split("@")[1]);
 <style scoped>
 .kontakt-footer {
   background: transparent;
+}
+/* zurückhaltend, beim Zeigen voll da: Bulma hat keine Deckkraft-Helfer */
+.kontakt-qr {
+  opacity: 0.25;
+  transition: opacity 0.2s;
+}
+.kontakt-qr:hover {
+  opacity: 1;
 }
 .kontakt {
   display: inline-flex;
