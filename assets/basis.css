@@ -1,0 +1,5 @@
+/* Bulma in einer eigenen Kaskaden-Ebene: Styles ohne Ebene (alles aus Projekt
+   und Komponenten) gewinnen dann immer gegen Bulma, egal in welcher Reihenfolge
+   die Stylesheets laden. So überschreibt ein Projekt Variablen (--bulma-primary-*)
+   und Klassen (.button) ohne Spezifitäts-Tricks. */
+@import url("bulma/css/bulma.css") layer(bulma);

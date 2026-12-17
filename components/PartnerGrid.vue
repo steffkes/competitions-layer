@@ -1,0 +1,57 @@
+<!-- Partner-Logos. Daten aus app.config (competition.partners) oder per Prop.
+     Anpassen, von leicht zu schwer:
+     1. Daten:     partners in app.config.ts des Projekts
+     2. Slots:     #partner (ein Logo) und #after (nach dem Raster)
+     3. Ersetzen:  components/PartnerGrid.vue im Projekt; zum Erweitern
+                   import LayerPartnerGrid from "#competitions/components/PartnerGrid.vue" -->
+<script setup>
+const props = defineProps({
+  partners: { type: Array, default: undefined },
+});
+
+const config = useAppConfig();
+const liste = computed(() => props.partners ?? config.competition.partners ?? []);
+</script>
+
+<template>
+  <div
+    v-if="liste.length"
+    class="columns is-mobile is-multiline is-vcentered as-grid"
+  >
+    <div
+      v-for="partner in liste"
+      :key="partner.name"
+      class="column has-text-centered"
+      :class="partner.size ?? 'is-3-tablet is-4-mobile'"
+    >
+      <slot name="partner" :partner="partner">
+        <a :href="partner.url">
+          <img :src="partner.logo" :alt="partner.name" :class="partner.class" />
+        </a>
+      </slot>
+    </div>
+    <slot name="after" />
+  </div>
+</template>
+
+<style>
+.as-grid img {
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+}
+
+/* dark mode: multiply would turn the logos black on the dark background,
+   so invert them to light grey and drop the (now dark) background via screen */
+@media (prefers-color-scheme: dark) {
+  .as-grid img {
+    filter: grayscale(1) invert(1);
+    mix-blend-mode: screen;
+  }
+}
+.as-grid img.invert {
+  filter: invert(1);
+}
+.as-grid img.reduced {
+  opacity: 0.7;
+}
+</style>
