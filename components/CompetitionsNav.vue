@@ -18,12 +18,19 @@ const slots = useSlots();
 const activeNavbar = ref(false);
 const toggleNavbar = () => (activeNavbar.value = !activeNavbar.value);
 const openDropdown = ref(null);
+// Desktop: Dropdowns gehen per Hover und per Fokus auf (Bulma :focus-within).
+// Nach einem Klick behält der Link den Fokus und die Maus steht noch drüber –
+// das Dropdown bliebe offen. Daher Fokus weg und Hover aus, bis die Maus das
+// Dropdown verlassen und wieder betreten hat (hoverAus = label des geklickten
+// Dropdowns; mouseleave feuert beim Seitenwechsel schon von selbst).
+const hoverAus = ref(null);
 // Menü nach dem Navigieren schließen
 watch(
   () => route.path,
   () => {
     activeNavbar.value = false;
     openDropdown.value = null;
+    document.activeElement?.blur();
   },
 );
 
@@ -80,14 +87,17 @@ defineExpose({ aktiveSprache, englisch });
             :class="{
               'is-active': openDropdown === item.label,
               'is-current': isActive(item),
+              'hover-aus': hoverAus === item.label,
             }"
+            @mouseenter="hoverAus = null"
           >
             <a
               class="navbar-link"
               @click="openDropdown = openDropdown === item.label ? null : item.label"
               >{{ beschriftung(item) }}</a
             >
-            <div class="navbar-dropdown">
+            <!-- Klick-Handler hier statt am NuxtLink: dort kommt er nicht an -->
+            <div class="navbar-dropdown" @click="hoverAus = item.label">
               <NuxtLink
                 v-for="child in item.children"
                 :key="child.to"
@@ -148,6 +158,12 @@ defineExpose({ aktiveSprache, englisch });
 </style>
 
 <style>
+@media screen and (min-width: 1024px) {
+  .navbar-item.has-dropdown.hover-aus:not(.is-active) .navbar-dropdown {
+    display: none;
+  }
+}
+
 /* 1024–1215 px: die Inhaltsspalte ist hier am schmalsten (Bild-Spalte 42 %),
    daher engere Abstände, damit Einträge, Sprachwechsel und Button in eine Zeile passen */
 @media screen and (min-width: 1024px) and (max-width: 1215px) {
