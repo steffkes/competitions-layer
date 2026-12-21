@@ -1,12 +1,8 @@
 <!-- Was bei jedem Wettkampf gilt: Ausrüstung, G 26.3, Kameras, Musik, Disqualifikation,
      Startgeld, Haftung. Was zutrifft, schaltet competition.bedingungen in app.config.ts.
      Wertung, Ablauf und Besonderheiten gehören auf die Regeln-Seite des Projekts.
-     name: Name des Wettkampfs (für die Hinweise zur Unfallversicherung). -->
+     Keine Props; der Text nennt bewusst keinen Wettkampf beim Namen. -->
 <script setup>
-defineProps({
-  name: { type: String, required: true },
-});
-
 const { atemschutz, team, g26OhnePA, musik, ausfallOhneErstattung } =
   useAppConfig().competition.bedingungen;
 
@@ -216,8 +212,8 @@ const beides = ohnePA && mitPA;
         <strong>Freiwillige Feuerwehr:</strong> Für Angehörige der Freiwilligen
         Feuerwehr einschließlich der Jugendfeuerwehr besteht üblicherweise der
         eigene gesetzliche Unfallversicherungsschutz, sofern sie von ihrem
-        zuständigen Kommandanten für {{ name }} im Rahmen ihres
-        Feuerwehrdienstes entsandt worden sind.
+        zuständigen Kommandanten im Rahmen ihres Feuerwehrdienstes zum
+        Wettkampf entsandt worden sind.
       </p>
       <p>
         <strong>Werk- und Betriebsfeuerwehr:</strong> Angehörige von Werk- und
@@ -231,7 +227,7 @@ const beides = ohnePA && mitPA;
       <p>
         <strong>Berufsfeuerwehr:</strong> Beamtinnen und Beamte der
         Berufsfeuerwehr sind üblicherweise dann selbst unfallversichert, wenn
-        ein Unfall anlässlich von {{ name }} als Dienstunfall im Sinne des
+        ein Unfall anlässlich des Wettkampfes als Dienstunfall im Sinne des
         Beamtenversorgungsgesetzes anzuerkennen ist.
       </p>
     </div>
