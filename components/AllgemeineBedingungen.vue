@@ -151,15 +151,10 @@ const beides = ohnePA && mitPA;
 
     <h2 id="haftungsausschluss" class="title is-4 mt-6">Haftungsausschluss</h2>
 
-    <!-- Wortlaut wie bei den bisherigen Wettkämpfen -->
+    <!-- Wortlaut wie bei den bisherigen Wettkämpfen, ohne das pauschale „keine
+         Haftung“: das widersprach der Begrenzung in Punkt 1 -->
     <div class="content">
       <p><strong>Wer startet, erkennt den Haftungsausschluss an.</strong></p>
-
-      <h3 class="is-size-5">Haftung</h3>
-      <p>
-        Der Veranstalter übernimmt gegenüber den Teilnehmenden und dritten
-        Personen keine Haftung.
-      </p>
 
       <h3 class="is-size-5">Teilnehmererklärung</h3>
       <p>
