@@ -1,11 +1,21 @@
 <!-- Bild-Spalte: Foto, Bildmarke als h1, Datums-Sticker.
-     Bild und Logo aus app.config (competition.hero), Datum aus event.startDate. -->
+     Bild und Logo aus app.config (competition.hero), Datum aus event.startDate.
+     Ohne Datum kein Sticker. Ab dem Tag nach dem Wettkampf (endDate, sonst startDate)
+     bleibt er als Info stehen: grau, gerade, „Zuletzt“ statt Wochentag. -->
 <script setup>
 const { event } = defineProps({
   event: { type: Object, required: true },
 });
 
 const { hero } = useAppConfig().competition;
+
+// Tage als "2027-02-27" vergleichen, "heute" in deutscher Zeit (der Server läuft in UTC)
+const heute = new Date().toLocaleDateString("sv-SE", {
+  timeZone: "Europe/Berlin",
+});
+const letzterTag = (event.endDate ?? event.startDate)?.slice(0, 10);
+
+const vorbei = Boolean(letzterTag) && letzterTag < heute;
 
 const sticker = event.startDate
   ? {
@@ -43,10 +53,19 @@ const sticker = event.startDate
 
       <p
         v-if="sticker"
-        class="sticker box has-background-primary has-text-primary-invert has-text-centered px-4 py-2"
+        class="sticker box has-text-centered px-4 py-2"
+        :class="
+          vorbei
+            ? 'vorbei is-shadowless has-background-light has-text-grey-dark'
+            : 'has-background-primary has-text-primary-invert'
+        "
       >
-        <span class="is-block is-size-7 is-uppercase">{{ sticker.weekday }}</span>
-        <span class="is-block is-size-6 has-text-weight-bold">{{ sticker.date }}</span>
+        <span class="is-block is-size-7 is-uppercase">{{
+          vorbei ? "Zuletzt" : sticker.weekday
+        }}</span>
+        <span class="is-block is-size-6" :class="{ 'has-text-weight-bold': !vorbei }">{{
+          sticker.date
+        }}</span>
       </p>
     </div>
   </div>
@@ -149,5 +168,10 @@ const sticker = event.startDate
   line-height: 1.15;
   white-space: nowrap;
   transform: rotate(-4deg);
+}
+/* Termin vorbei: nur noch Info, keine Werbung */
+.sticker.vorbei {
+  transform: none;
+  opacity: 0.75;
 }
 </style>

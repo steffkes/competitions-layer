@@ -65,7 +65,7 @@ export const event = {
   name: "Beispiellauf Musterstadt",
   url: "https://www.example.org", // ohne Schrägstrich am Ende, Pfade werden angehängt
   description: "Ein Satz für Suche und Teilen-Vorschau.",
-  startDate: "2027-05-08", // optional: ohne Datum kein Datums-Sticker
+  startDate: "2027-05-08", // optional: ohne Datum kein Datums-Sticker, nach dem Wettkampf ist er grau
   organizer: {
     "@type": "Person",
     name: "Vorname Nachname",
