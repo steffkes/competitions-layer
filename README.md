@@ -209,7 +209,14 @@ Eine Liste der Komponenten gibt es hier absichtlich nicht, sie wäre sofort vera
 6. Gleichnamige Komponenten im Projekt (oft `ImageSection`, `MarkIt`, `PartnerGrid`, `QuoteElement`)
    verdecken die des Layers. Erst vergleichen, dann löschen, wenn nichts Eigenes verloren geht.
 7. Meta-Angaben und JSON-LD setzt das Gerüst. Doppelte aus dem Projekt entfernen.
-8. Im Browser prüfen: Handy, etwa 1024 px und breiter, hell und dunkel, Dropdowns, Footer, `/qr-code.svg`,
+8. Eigenes CSS auf Bulma umbauen. Alles, was Bulma sein kann, ist Bulma (grid, level, image, button, Text- und
+   Farb-Helfer …). Feste Akzentfarben durch `--bulma-primary` ersetzen. Übrig bleibt nur, was Bulma nicht hat.
+9. Wiederkehrende oder in sich geschlossene Bausteine in Komponenten ziehen. Erst nachsehen, ob es sie im Layer oder
+   in einer Schwesterseite schon gibt, z. B. die `FaktenLeiste` in Eskalation Frankfurt.
+10. Hat das Projekt keine `CLAUDE.md`, eine anlegen, mit diesen Grundregeln: Komponente vor Eigenbau, Bulma vor
+    eigenem CSS, Daten an einer Stelle, Texte nach Styleguide. Die Regeln einer Schwesterseite gelten sonst nicht
+    automatisch. Vorlage ist die `CLAUDE.md` von Eskalation Frankfurt.
+11. Im Browser prüfen: Handy, etwa 1024 px und breiter, hell und dunkel, Dropdowns, Footer, `/qr-code.svg`,
    Konsole ohne Fehler. Danach mit der bisherigen Live-Seite vergleichen.
 
 **Stolperfallen:**
