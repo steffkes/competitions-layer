@@ -8,7 +8,10 @@
        <slot />
      </CompetitionsLayout>
 
-     Slots: hero, nav, nav-end, notice, default (Seiteninhalt), partners, footer -->
+     Slots: hero, nav, nav-end, notice, default (Seiteninhalt), partners, footer
+
+     Die Navigation erscheint nur mit Inhalt: Einträge (Prop oder app.config),
+     Slot nav oder nav-end, oder ein Sprachumschalter auf der Seite. -->
 <script setup>
 const props = defineProps({
   // schema.org-Daten aus event.js (useEvent), auch als JSON-LD ausgegeben
@@ -23,6 +26,14 @@ const props = defineProps({
 
 const { competition } = useAppConfig();
 const route = useRoute();
+const slots = useSlots();
+
+// ohne Einträge, Slot und Sprachumschalter bliebe nur ein leerer Burger
+const hatNavigation = computed(
+  () =>
+    Boolean(slots.nav || slots["nav-end"] || route.meta.sprachen) ||
+    (props.navigation ?? competition.navigation ?? []).length > 0,
+);
 const activeModal = ref(false);
 const qrCode = "/qr-code.svg";
 
@@ -97,7 +108,7 @@ useHead({
           style="opacity: 0.1; height: 20px; margin: 10px"
       /></a>
 
-      <section class="section pb-0">
+      <section v-if="hatNavigation" class="section pb-0">
         <div class="container is-max-desktop">
           <slot name="nav">
             <CompetitionsNav :navigation="navigation">
