@@ -51,9 +51,11 @@ Projekts stehen, der Layer lädt es, bringt es aber nicht mit.
 | `app.vue` | `<NuxtLayout><NuxtPage /></NuxtLayout>` |
 | `server/routes/qr-code.svg.js` | QR-Code zur Seite, das Gerüst bindet `/qr-code.svg` ein (Paket `qrcode`) |
 | `public/images/hero.jpg`, `public/images/logo.svg` | Bild-Spalte, Pfade änderbar über `competition.hero` |
-| `public/images/stefan.jpg` | Kontaktbild im Footer, Pfad fest. **Fehlt es, bricht der Build ab** |
 | `public/og.jpg` | Vorschaubild beim Teilen, 1200 × 630, änderbar über `competition.og` |
 | `public/favicon.ico`, `favicon.svg`, `apple-touch-icon.png` | Icons, Pfade fest |
+
+Das Kontaktbild im Footer bringt der Layer mit. Für ein anderes legt das Projekt ein eigenes
+`public/images/stefan.jpg` an, das hat Vorrang.
 
 ```js
 // event.js – geht komplett als JSON-LD auf jede Seite, also nur öffentliche Angaben
