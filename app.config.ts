@@ -20,6 +20,15 @@ export default defineAppConfig({
     // Hinweis über jeder Seite: { title, text?, type? (Bulma-Klasse) } oder null
     notice: null,
 
+    // Was auf der Seite „Allgemeine Bedingungen“ gilt (<AllgemeineBedingungen>)
+    bedingungen: {
+      atemschutz: "ohne", // "ohne" | "mit" | "beides"
+      team: false, // Teamwertung: Abstand, niemanden tragen
+      g26OhnePA: false, // G 26.3 auch ohne PA Pflicht
+      musik: true, // Kopfhörer erlaubt
+      ausfallOhneErstattung: true, // höhere Gewalt: Startgebühr wird einbehalten
+    },
+
     // Teilen-Vorschau (Open Graph / Twitter)
     og: {
       image: "/og.jpg",
