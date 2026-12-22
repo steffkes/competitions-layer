@@ -20,6 +20,8 @@ const props = defineProps({
   subline: { type: String, default: "" },
   // Adresse für og:url; Default event.url (andere bei Subdomains)
   origin: { type: String, default: undefined },
+  // einzelne Angaben statt competition.hero, z. B. { image, position, tabs }
+  hero: { type: Object, default: undefined },
   // Navigation statt competition.navigation
   navigation: { type: Array, default: undefined },
 });
@@ -44,7 +46,7 @@ useCompetitionsHead(props);
   <div class="columns is-gapless is-desktop" style="min-height: 100vh">
     <div class="column is-5-desktop">
       <slot name="hero">
-        <CompetitionsHero :event="event" />
+        <CompetitionsHero :event="event" :hero="hero" />
       </slot>
     </div>
 

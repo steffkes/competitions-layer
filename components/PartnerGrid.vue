@@ -48,8 +48,14 @@ const liste = computed(() => props.partners ?? config.competition.partners ?? []
     mix-blend-mode: screen;
   }
 }
+/* invert: weiße Logos, für hellen Grund umgekehrt. Auf dunklem Grund bleiben sie weiß. */
 .as-grid img.invert {
   filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  .as-grid img.invert {
+    filter: none;
+  }
 }
 .as-grid img.reduced {
   opacity: 0.7;

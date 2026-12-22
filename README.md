@@ -142,6 +142,18 @@ competition: { hero: { verlauf: { desktop: false } } } // Vorgabe: beide true
   (Beispiel: schachmatt-ulm). Auch dann gilt etwa 3:1.
 - Bei jedem neuen Hero-Bild neu prüfen, bei verschiedenen Breiten: Der Ausschnitt wandert mit.
 
+#### Ausschnitt, Datum und Tabs im Hero
+
+Das Logo steht immer am Text, das Datum gegenüber. Das ist bei allen Seiten gleich und nicht einstellbar.
+
+- **Ausschnitt:** `competition.hero.position`, ein Wert für alles (`"43% 60%"`) oder getrennt
+  (`{ mobil: "50% 20%", desktop: "50% 0%" }`). Kein eigenes CSS dafür.
+- **Datum:** aus `event.startDate`. Steht der Tag noch nicht fest, `"2027-05"` eintragen, der Sticker zeigt dann
+  „Mai 2027“.
+- **Mehrere Wettkämpfe auf einer Website** (Beispiel: Fire Trail Allgäu): `competition.hero.tabs` mit
+  `{ label, to }` je Wettkampf. Bild und Ausschnitt je Wettkampf gibt das Layout mit:
+  `<CompetitionsLayout :event="event" :hero="{ image: '/ort/hero.jpg', position: '40% 60%' }">`
+
 ### 5. Eine Seite
 
 ```vue

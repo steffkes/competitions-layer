@@ -1,39 +1,68 @@
-<!-- Bild-Spalte: Foto, Bildmarke als h1, Datums-Sticker.
-     Bild, Logo und Verlauf aus app.config (competition.hero), Datum aus event.startDate.
+<!-- Bild-Spalte: Foto, Bildmarke als h1, Datums-Sticker, auf Wunsch Tabs.
+     Das Logo steht immer am Text, das Datum gegenüber: mobil Logo links und Datum rechts,
+     am Desktop (Text rechts neben dem Bild) Logo rechts und Datum links.
+     Props: event (Pflicht), hero (überschreibt einzelne Angaben aus app.config competition.hero,
+     z. B. wenn eine Website mehrere Wettkämpfe hat: { image, position, tabs })
      Verlauf hinter dem Logo nur, wenn der Kontrast sonst nicht reicht (hero.verlauf.mobil/desktop).
-     Ohne Datum kein Sticker. Ab dem Tag nach dem Wettkampf (endDate, sonst startDate)
-     bleibt er als Info stehen: grau, gerade, „Zuletzt“ statt Wochentag. -->
+     Sticker aus event.startDate: ohne Datum keiner, mit "2027-05" nur „Mai 2027“. Ab dem Tag nach
+     dem Wettkampf (endDate, sonst startDate) bleibt er als Info stehen: grau, gerade, „Zuletzt“
+     statt Wochentag. -->
 <script setup>
-const { event } = defineProps({
+const props = defineProps({
   event: { type: Object, required: true },
+  hero: { type: Object, default: () => ({}) },
 });
 
-const { hero } = useAppConfig().competition;
+const { competition } = useAppConfig();
+const hero = computed(() => ({ ...competition.hero, ...props.hero }));
+
+// position: ein Wert für beide Ansichten oder { mobil, desktop }
+const position = (ansicht) =>
+  typeof hero.value.position === "string"
+    ? hero.value.position
+    : (hero.value.position?.[ansicht] ?? "50% 50%");
 
 // Tage als "2027-02-27" vergleichen, "heute" in deutscher Zeit (der Server läuft in UTC)
 const heute = new Date().toLocaleDateString("sv-SE", {
   timeZone: "Europe/Berlin",
 });
-const letzterTag = (event.endDate ?? event.startDate)?.slice(0, 10);
 
-const vorbei = Boolean(letzterTag) && letzterTag < heute;
+const sticker = computed(() => {
+  const { startDate, endDate } = props.event;
+  if (!startDate) return null;
 
-const sticker = event.startDate
-  ? {
-      weekday: new Date(event.startDate).toLocaleDateString("de-DE", {
-        weekday: "long",
-      }),
-      date: new Date(event.startDate).toLocaleDateString("de-DE", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }),
-    }
-  : null;
+  // "2027-05": erst nach Ablauf des Monats vorbei
+  const letzterTag = (endDate ?? startDate).slice(0, 10);
+  const vorbei = letzterTag < heute.slice(0, letzterTag.length);
+
+  // Der Tag ist nur bekannt, wenn er im Datum steht, sonst würde aus "2027-05" der 1. Mai
+  const mitTag = startDate.length >= 10;
+  const mitMonat = startDate.length >= 7;
+  const datum = new Date(startDate);
+  const format = (optionen) => datum.toLocaleDateString("de-DE", optionen);
+
+  return {
+    vorbei,
+    zeile: vorbei ? "Zuletzt" : mitTag ? format({ weekday: "long" }) : null,
+    date: format({
+      day: mitTag ? "numeric" : undefined,
+      month: mitMonat ? "long" : undefined,
+      year: "numeric",
+    }),
+  };
+});
 </script>
 
 <template>
-  <div class="hero-column" :style="{ '--hero-bild': `url(${hero.image})` }">
+  <div
+    class="hero-column"
+    :class="{ 'mit-tabs': hero.tabs?.length }"
+    :style="{
+      '--hero-bild': `url(${hero.image})`,
+      '--hero-position-mobil': position('mobil'),
+      '--hero-position-desktop': position('desktop'),
+    }"
+  >
     <!-- @ mobile + tablet -->
     <div
       class="is-hidden-desktop hero-image"
@@ -48,7 +77,7 @@ const sticker = event.startDate
       style="position: fixed; width: 42%; height: 100%"
     ></div>
 
-    <!-- Bildmarke + Datum: Desktop oben auf Höhe der Navigation, mobil am unteren Rand des Bilds -->
+    <!-- Bildmarke + Datum: Desktop oben auf Höhe der Navigation, mobil am unteren Rand des Bilds (über den Tabs) -->
     <div class="hero-brand">
       <!-- das Logo (Bildmarke + Schriftzug) ist die Überschrift -->
       <h1 class="hero-logo">
@@ -61,31 +90,36 @@ const sticker = event.startDate
         v-if="sticker"
         class="sticker box has-text-centered px-4 py-2"
         :class="
-          vorbei
+          sticker.vorbei
             ? 'vorbei is-shadowless has-background-light has-text-grey-dark'
             : 'has-background-primary has-text-primary-invert'
         "
       >
-        <span class="is-block is-size-7 is-uppercase">{{
-          vorbei ? "Zuletzt" : sticker.weekday
+        <span v-if="sticker.zeile" class="is-block is-size-7 is-uppercase">{{
+          sticker.zeile
         }}</span>
-        <span class="is-block is-size-6" :class="{ 'has-text-weight-bold': !vorbei }">{{
-          sticker.date
-        }}</span>
+        <span
+          class="is-block is-size-6"
+          :class="{ 'has-text-weight-bold': !sticker.vorbei }"
+          >{{ sticker.date }}</span
+        >
       </p>
     </div>
+
+    <CompetitionsTabs v-if="hero.tabs?.length" :tabs="hero.tabs" />
   </div>
 </template>
 
 <style>
 .hero-column {
+  --hero-position: var(--hero-position-mobil);
   position: relative;
   height: 100%;
 }
 .hero-image {
   background-image: var(--hero-bild);
   background-size: cover;
-  background-position: 50% 50%;
+  background-position: var(--hero-position);
 }
 /* mobil: weicher Schatten aus der Ecke unten links (Bildmarke) */
 .hero-image.is-hidden-desktop {
@@ -127,23 +161,36 @@ const sticker = event.startDate
   object-position: left bottom;
   filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
 }
+/* mit Tabs (2.625rem hoch): Logo und Datum rücken darüber. Das Logo lässt immer Platz fürs
+   Datum, damit es beim Wechsel gleich groß bleibt, auch wenn ein Wettkampf noch keins hat. */
+@media screen and (max-width: 1023px) {
+  .mit-tabs .hero-brand {
+    bottom: calc(1.5rem + 2.625rem);
+  }
+  .mit-tabs .hero-logo {
+    flex: none;
+    width: clamp(6rem, 100vw - 14.5rem, 220px);
+  }
+}
 @media screen and (min-width: 1024px) {
-  /* Bildmarke vertikal mittig zur Navigation (.section oben 3rem, Navbar 3.25rem),
-     Sticker-Oberkante bündig mit dem ersten Absatz darunter (+ .section 3rem) */
-  .hero-brand {
+  .hero-column {
+    --hero-position: var(--hero-position-desktop);
     --logo-hoehe: 60px;
     --nav-mitte: calc(3rem + 3.25rem / 2);
+    /* Höhe des ersten Absatzes neben dem Bild (+ .section 3rem), dort beginnen die Tabs */
     --inhalt-oben: calc(3rem + 3.25rem + 3rem);
+  }
+  /* Bildmarke vertikal mittig zur Navigation (.section oben 3rem, Navbar 3.25rem), rechts am
+     Text. Das Datum steht links gegenüber auf gleicher Höhe. */
+  .hero-brand {
     position: fixed;
     top: calc(var(--nav-mitte) - var(--logo-hoehe) / 2);
     bottom: auto;
     left: 1.5rem;
     right: auto;
     width: calc(42% - 3rem);
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: calc(var(--inhalt-oben) - var(--nav-mitte) - var(--logo-hoehe) / 2);
+    flex-direction: row-reverse;
+    align-items: center;
   }
   /* weicher Schatten aus der Ecke oben rechts, damit die weiße Bildmarke steht */
   .hero-image.mit-verlauf.is-hidden-touch::after {
@@ -158,14 +205,17 @@ const sticker = event.startDate
     );
     pointer-events: none;
   }
+  /* sehr breite Logos geben nach, wenn es neben dem Datum eng wird */
   .hero-logo {
-    flex: none;
+    flex: 0 1 auto;
     width: auto;
   }
   .hero-logo img {
     width: auto;
+    max-width: 100%;
     height: var(--logo-hoehe);
     max-height: none;
+    object-position: right center;
   }
 }
 .sticker.box {
