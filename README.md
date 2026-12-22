@@ -49,10 +49,11 @@ Projekts stehen, der Layer lädt es, bringt es aber nicht mit.
 | `composables/useEvent.js` | gibt `{ event, subline }` zurück, das Standard-Layout ruft es auf |
 | `app.config.ts` | alles, was von den Vorgaben des Layers abweicht |
 | `app.vue` | `<NuxtLayout><NuxtPage /></NuxtLayout>` |
-| `server/routes/qr-code.svg.js` | QR-Code zur Seite, das Gerüst bindet `/qr-code.svg` ein (Paket `qrcode`) |
 | `public/images/hero.jpg`, `public/images/logo.svg` | Bild-Spalte, Pfade änderbar über `competition.hero` |
 | `public/og.jpg` | Vorschaubild beim Teilen, 1200 × 630, Aufbau siehe [Vorschaubild](#vorschaubild-ogjpg), Pfad änderbar über `competition.og` |
 | `public/favicon.ico`, `favicon.svg`, `apple-touch-icon.png` | Icons, Pfade fest |
+
+Den QR-Code zur Seite (`/qr-code.svg`) liefert der Layer. Eine eigene Route oder Datei im Projekt weglassen.
 
 Das Kontaktbild im Footer bringt der Layer mit. Für ein anderes legt das Projekt ein eigenes
 `public/images/stefan.jpg` an, das hat Vorrang.
@@ -82,17 +83,6 @@ export const subline = "Untertitel";
 // composables/useEvent.js
 import { event, subline } from "../event";
 export const useEvent = async () => ({ event, subline });
-```
-
-```js
-// server/routes/qr-code.svg.js
-import qrcode from "qrcode";
-import { event } from "@/event.js";
-
-export default defineEventHandler(async (h3event) => {
-  setResponseHeader(h3event, "Content-Type", "image/svg+xml");
-  return await qrcode.toString(event.url, { type: "svg" });
-});
 ```
 
 ### 3. `app.config.ts`
@@ -280,20 +270,20 @@ Eine Liste der Komponenten gibt es hier absichtlich nicht, sie wäre sofort vera
 
 1. `git status` im Projekt ansehen. Fremde offene Änderungen nicht anfassen und nicht mitcommitten.
 2. Branch in `nuxt.config.ts` umstellen und die Tabelle unter „Was das Projekt mitbringen muss“ abgleichen.
-   Oft fehlt die Route `/qr-code.svg`.
+   Eine eigene Route `/qr-code.svg` und das Paket `qrcode` entfernen, beides kommt aus dem Layer.
 3. `@import url("bulma")` aus Layouts und `app.vue` entfernen. Der Layer lädt Bulma in einer eigenen
    Kaskaden-Ebene, ein zweiter Import ohne Ebene überschreibt die Styles.
 4. `layouts/default.vue` des Projekts mit `CompetitionsLayout` vergleichen. Was gleich ist, fliegt raus.
    Was abweicht, wird Einstellung oder Slot. Bleibt nichts übrig, die Datei löschen, dann greift das
    Layout des Layers.
 5. Navigation, Partner und Hinweis in die `app.config.ts` übernehmen.
-6. Gleichnamige Komponenten im Projekt (oft `ImageSection`, `MarkIt`, `PartnerGrid`, `QuoteElement`)
+6. Gleichnamige Komponenten im Projekt (oft `FaktenLeiste`, `ImageSection`, `MarkIt`, `PartnerGrid`, `QuoteElement`)
    verdecken die des Layers. Erst vergleichen, dann löschen, wenn nichts Eigenes verloren geht.
 7. Meta-Angaben und JSON-LD setzt das Gerüst. Doppelte aus dem Projekt entfernen.
 8. Eigenes CSS auf Bulma umbauen. Alles, was Bulma sein kann, ist Bulma (grid, level, image, button, Text- und
    Farb-Helfer …). Feste Akzentfarben durch `--bulma-primary` ersetzen. Übrig bleibt nur, was Bulma nicht hat.
 9. Wiederkehrende oder in sich geschlossene Bausteine in Komponenten ziehen. Erst nachsehen, ob es sie im Layer oder
-   in einer Schwesterseite schon gibt, z. B. die `FaktenLeiste` in Eskalation Frankfurt.
+   in einer Schwesterseite schon gibt. Offene Punkte dazu stehen in der [`TODO.md`](TODO.md).
 10. Hat das Projekt keine `CLAUDE.md`, eine anlegen, mit diesen Grundregeln: Komponente vor Eigenbau, Bulma vor
     eigenem CSS, Daten an einer Stelle, Texte nach Styleguide. Dazu den Verweis aufs Vorschaubild: „`og.jpg` nach
     den Vorgaben im README des Layers, Abschnitt Vorschaubild“. Die Regeln einer Schwesterseite gelten sonst nicht
