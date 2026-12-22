@@ -65,7 +65,7 @@ export const event = {
   name: "Beispiellauf Musterstadt",
   url: "https://www.example.org", // ohne Schrägstrich am Ende, Pfade werden angehängt
   description: "Ein Satz für Suche und Teilen-Vorschau.",
-  startDate: "2027-05-08", // optional: ohne Datum kein Datums-Sticker, nach dem Wettkampf ist er grau
+  startDate: "2027-05-08", // optional: ohne Angabe kein Datum im Bild, nach dem Wettkampf steht „Zuletzt“ davor
   organizer: {
     "@type": "Person",
     name: "Vorname Nachname",
@@ -126,7 +126,7 @@ export default defineAppConfig({
 
 #### Verlauf im Hero
 
-Der dunkle Verlauf hinter dem Logo ist eine Hilfe, kein Stilmittel. Er wird nur gebraucht, wenn das Foto an der
+Der dunkle Verlauf hinter Logo und Datum ist eine Hilfe, kein Stilmittel. Er wird nur gebraucht, wenn das Foto an der
 Stelle nicht dunkel genug ist und das Logo sonst zu wenig Kontrast hat. Handy und Desktop getrennt entscheiden,
 das Logo liegt dort auf verschiedenen Stellen des Fotos (mobil unten links, Desktop oben rechts):
 
@@ -144,12 +144,15 @@ competition: { hero: { verlauf: { desktop: false } } } // Vorgabe: beide true
 
 #### Ausschnitt, Datum und Tabs im Hero
 
-Das Logo steht immer am Text, das Datum gegenüber. Das ist bei allen Seiten gleich und nicht einstellbar.
+Das Datum steht als weißer Text beim Logo: mobil rechts unten gegenüber dem Logo, am Desktop links daneben mit
+feiner Linie. Das ist bei allen Seiten gleich und nicht einstellbar.
 
 - **Ausschnitt:** `competition.hero.position`, ein Wert für alles (`"43% 60%"`) oder getrennt
   (`{ mobil: "50% 20%", desktop: "50% 0%" }`). Kein eigenes CSS dafür.
-- **Datum:** aus `event.startDate`. Steht der Tag noch nicht fest, `"2027-05"` eintragen, der Sticker zeigt dann
+- **Datum:** aus `event.startDate`. Steht der Tag noch nicht fest, `"2027-05"` eintragen, im Bild steht dann
   „Mai 2027“.
+- **Schrift:** Auf hellen Fotos ohne Verlauf (Beispiel: Münsterturmlauf) `competition.hero.schrift` auf `"dunkel"`
+  setzen, je Ansicht (`{ desktop: "dunkel" }`).
 - **Mehrere Wettkämpfe auf einer Website** (Beispiel: Fire Trail Allgäu): `competition.hero.tabs` mit
   `{ label, to }` je Wettkampf. Bild und Ausschnitt je Wettkampf gibt das Layout mit:
   `<CompetitionsLayout :event="event" :hero="{ image: '/ort/hero.jpg', position: '40% 60%' }">`
@@ -207,14 +210,14 @@ aus `CompetitionsHero` im Querformat: Foto, Logo unten links, Datums-Sticker unt
 | **Foto** | Das Bild der Bild-Spalte (`competition.hero.image`) oder ein Foto der Strecke, formatfüllend beschnitten. Das Motiv liegt in der Mitte oder oben, die unteren Ecken bleiben ruhig. |
 | **Verlauf** | Nur wenn nötig, siehe [Verlauf im Hero](#verlauf-im-hero). Schatten aus der Ecke unten links, damit das weiße Logo steht, wie in `CompetitionsHero` mobil: `radial-gradient(ellipse 75% 40% at 0% 100%, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.35) 45%, transparent 100%)` |
 | **Logo** | `competition.hero.logo` (Bildmarke und Schriftzug, weiß), unten links, Abstand je etwa 58 px zum linken und unteren Rand, etwa 460 px breit (höchstens 135 px hoch). Leichter Schatten wie auf der Seite: `drop-shadow(0 2px 8px rgb(0 0 0 / 0.35))` |
-| **Sticker** | Wie auf der Seite: Fläche in `--bulma-primary`, Schrift in `--bulma-primary-invert`, zentriert. Oben der Wochentag in Großbuchstaben, klein; darunter das Datum fett, z. B. „27. Februar 2027“. Beides aus `event.startDate`, auf Deutsch. Etwa 300 × 110 px, leicht abgerundet, um **−4°** gedreht (gegen den Uhrzeigersinn). Immer in der Primärfarbe, auch wenn die Seite ihn nach dem Termin grau mit „Zuletzt“ zeigt: Das Bild ist statisch. Erst ein dynamisch erzeugtes Vorschaubild könnte den Zustand „Zuletzt“ übernehmen. |
+| **Sticker** | Nur im Vorschaubild, die Seite zeigt das Datum als Text. Fläche in `--bulma-primary`, Schrift in `--bulma-primary-invert`, zentriert. Oben der Wochentag in Großbuchstaben, klein; darunter das Datum fett, z. B. „27. Februar 2027“. Beides aus `event.startDate`, auf Deutsch. Etwa 300 × 110 px, leicht abgerundet, um **−4°** gedreht (gegen den Uhrzeigersinn). Immer in der Primärfarbe und mit Wochentag, auch wenn die Seite nach dem Termin „Zuletzt“ zeigt: Das Bild ist statisch. Erst ein dynamisch erzeugtes Vorschaubild könnte den Zustand „Zuletzt“ übernehmen. |
 | **Lage Sticker** | Unten rechts, Abstand etwa 40 px rechts und 50 px unten. Unterkante etwa auf Höhe der Unterkante des Logos. |
 | **Schrift** | Die der Seite (Bulma-Standard, Systemschrift). Sonst kein Text im Bild, Name und Beschreibung zeigt die Vorschau ohnehin daneben. |
-| **Ohne Datum** | Ohne `startDate` kein Sticker, wie auf der Seite. |
+| **Ohne Datum** | Ohne `startDate` kein Sticker, auch die Seite zeigt dann kein Datum. |
 | **Variante Ort** | Für Unterseiten eines Wettkampfs mit mehreren Orten (Beispiel Fire Trail Allgäu, `nesselwang/og.jpg`): statt des Stickers unten rechts der Ortsname, weiß, fett, etwa 50 px hoch, rechtsbündig mit etwa 60 px Abstand zum Rand. Darunter optional eine Zeile zum Ort (z. B. „Alpspitzbahn“), normal, etwa 30 px. Unterkante auf Höhe der Unterkante des Logos. Ist der Grund dort hell, derselbe Verlauf gespiegelt aus der Ecke unten rechts. Das Bild liegt unter dem Pfad der Unterseite, z. B. `public/nesselwang/og.jpg`. |
 
 **So entsteht es:** eine HTML-Seite mit genau 1200 × 630 px bauen, mit Foto, Verlauf, Logo und Sticker wie oben,
-und als JPG abfotografieren (Headless Chrome, Playwright o. Ä.). So stimmen Sticker und Schrift mit der Seite überein.
+und als JPG abfotografieren (Headless Chrome, Playwright o. Ä.). So stimmen Farben und Schrift mit der Seite überein.
 Die Hilfsseite gehört nicht ins Repo, nur das fertige `og.jpg`.
 
 **Danach prüfen:** Bild in Originalgröße und klein (etwa 400 px breit) ansehen, Datum gegen `event.js` abgleichen.

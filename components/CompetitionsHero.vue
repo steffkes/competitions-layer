@@ -1,12 +1,13 @@
-<!-- Bild-Spalte: Foto, Bildmarke als h1, Datums-Sticker, auf Wunsch Tabs.
-     Das Logo steht immer am Text, das Datum gegenüber: mobil Logo links und Datum rechts,
-     am Desktop (Text rechts neben dem Bild) Logo rechts und Datum links.
+<!-- Bild-Spalte: Foto, Bildmarke als h1, Datum als Text, auf Wunsch Tabs.
+     Das Logo steht immer am Text: mobil Logo links unten und Datum rechts unten im Bild,
+     am Desktop (Text rechts neben dem Bild) Logo rechts oben und das Datum direkt links daneben,
+     durch eine feine Linie getrennt.
      Props: event (Pflicht), hero (überschreibt einzelne Angaben aus app.config competition.hero,
      z. B. wenn eine Website mehrere Wettkämpfe hat: { image, position, tabs })
-     Verlauf hinter dem Logo nur, wenn der Kontrast sonst nicht reicht (hero.verlauf.mobil/desktop).
-     Sticker aus event.startDate: ohne Datum keiner, mit "2027-05" nur „Mai 2027“. Ab dem Tag nach
-     dem Wettkampf (endDate, sonst startDate) bleibt er als Info stehen: grau, gerade, „Zuletzt“
-     statt Wochentag. -->
+     Verlauf hinter Logo und Datum nur, wenn der Kontrast sonst nicht reicht (hero.verlauf).
+     Schriftfarbe des Datums: hero.schrift "hell" oder "dunkel", je Ansicht (mobil/desktop).
+     Datum aus event.startDate: ohne Angabe keins, mit "2027-05" nur „Mai 2027“. Ab dem Tag nach
+     dem Wettkampf (endDate, sonst startDate) steht „Zuletzt“ statt des Wochentags. -->
 <script setup>
 const props = defineProps({
   event: { type: Object, required: true },
@@ -27,7 +28,7 @@ const heute = new Date().toLocaleDateString("sv-SE", {
   timeZone: "Europe/Berlin",
 });
 
-const sticker = computed(() => {
+const termin = computed(() => {
   const { startDate, endDate } = props.event;
   if (!startDate) return null;
 
@@ -38,13 +39,12 @@ const sticker = computed(() => {
   // Der Tag ist nur bekannt, wenn er im Datum steht, sonst würde aus "2027-05" der 1. Mai
   const mitTag = startDate.length >= 10;
   const mitMonat = startDate.length >= 7;
-  const datum = new Date(startDate);
-  const format = (optionen) => datum.toLocaleDateString("de-DE", optionen);
+  const tag = new Date(startDate);
+  const format = (optionen) => tag.toLocaleDateString("de-DE", optionen);
 
   return {
-    vorbei,
     zeile: vorbei ? "Zuletzt" : mitTag ? format({ weekday: "long" }) : null,
-    date: format({
+    datum: format({
       day: mitTag ? "numeric" : undefined,
       month: mitMonat ? "long" : undefined,
       year: "numeric",
@@ -87,22 +87,17 @@ const sticker = computed(() => {
       </h1>
 
       <p
-        v-if="sticker"
-        class="sticker box has-text-centered px-4 py-2"
-        :class="
-          sticker.vorbei
-            ? 'vorbei is-shadowless has-background-light has-text-grey-dark'
-            : 'has-background-primary has-text-primary-invert'
-        "
+        v-if="termin"
+        class="hero-datum"
+        :class="{
+          'dunkel-mobil': hero.schrift?.mobil === 'dunkel',
+          'dunkel-desktop': hero.schrift?.desktop === 'dunkel',
+        }"
       >
-        <span v-if="sticker.zeile" class="is-block is-size-7 is-uppercase">{{
-          sticker.zeile
+        <span v-if="termin.zeile" class="is-block is-uppercase hero-datum-zeile">{{
+          termin.zeile
         }}</span>
-        <span
-          class="is-block is-size-6"
-          :class="{ 'has-text-weight-bold': !sticker.vorbei }"
-          >{{ sticker.date }}</span
-        >
+        <span class="is-block has-text-weight-bold">{{ termin.datum }}</span>
       </p>
     </div>
 
@@ -113,6 +108,7 @@ const sticker = computed(() => {
 <style>
 .hero-column {
   --hero-position: var(--hero-position-mobil);
+  --logo-hoehe: 64px;
   position: relative;
   height: 100%;
 }
@@ -121,7 +117,7 @@ const sticker = computed(() => {
   background-size: cover;
   background-position: var(--hero-position);
 }
-/* mobil: weicher Schatten aus der Ecke unten links (Bildmarke) */
+/* mobil: weicher Schatten am unteren Rand, hinter Bildmarke und Datum */
 .hero-image.is-hidden-desktop {
   position: relative;
 }
@@ -129,11 +125,11 @@ const sticker = computed(() => {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 75% 40% at 0% 100%,
-    rgb(0 0 0 / 0.7),
-    rgb(0 0 0 / 0.35) 45%,
-    transparent 100%
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.6),
+    rgb(0 0 0 / 0.45) 5rem,
+    transparent 10rem
   );
   pointer-events: none;
 }
@@ -148,28 +144,46 @@ const sticker = computed(() => {
   gap: 1rem;
   z-index: 10;
 }
-/* feste Breite statt width: auto, sonst verschwinden SVGs ohne width/height */
+/* gleiche Höhe an allen Seiten, sehr breite Logos geben neben dem Datum nach */
 .hero-logo {
-  flex: 0 1 220px;
+  flex: 0 1 auto;
   min-width: 0;
 }
 .hero-logo img {
   display: block;
-  width: 100%;
-  max-height: 110px;
+  width: auto;
+  max-width: 100%;
+  height: var(--logo-hoehe);
+  max-height: none;
   object-fit: contain;
   object-position: left bottom;
   filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
 }
-/* mit Tabs (2.625rem hoch): Logo und Datum rücken darüber. Das Logo lässt immer Platz fürs
-   Datum, damit es beim Wechsel gleich groß bleibt, auch wenn ein Wettkampf noch keins hat. */
+/* rechts und unten bündig: Die Grundlinie sitzt auf der Unterkante des Logos,
+   deshalb der negative Abstand (Platz unter der Grundlinie) */
+.hero-datum {
+  flex: none;
+  margin-bottom: -0.28em;
+  color: #fff;
+  line-height: 1.3;
+  text-align: right;
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 0.7),
+    0 0 12px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+}
+.hero-datum-zeile {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
 @media screen and (max-width: 1023px) {
+  .hero-datum.dunkel-mobil {
+    color: #1f1f1f;
+    text-shadow: none;
+  }
+  /* mit Tabs (2.625rem hoch): Logo und Datum rücken darüber */
   .mit-tabs .hero-brand {
     bottom: calc(1.5rem + 2.625rem);
-  }
-  .mit-tabs .hero-logo {
-    flex: none;
-    width: clamp(6rem, 100vw - 14.5rem, 220px);
   }
 }
 @media screen and (min-width: 1024px) {
@@ -181,7 +195,7 @@ const sticker = computed(() => {
     --inhalt-oben: calc(3rem + 3.25rem + 3rem);
   }
   /* Bildmarke vertikal mittig zur Navigation (.section oben 3rem, Navbar 3.25rem), rechts am
-     Text. Das Datum steht links gegenüber auf gleicher Höhe. */
+     Text. Das Datum steht direkt links daneben, mittig zum Logo. */
   .hero-brand {
     position: fixed;
     top: calc(var(--nav-mitte) - var(--logo-hoehe) / 2);
@@ -191,43 +205,38 @@ const sticker = computed(() => {
     width: calc(42% - 3rem);
     flex-direction: row-reverse;
     align-items: center;
+    justify-content: flex-start;
+    gap: 1.125rem;
   }
-  /* weicher Schatten aus der Ecke oben rechts, damit die weiße Bildmarke steht */
+  /* weicher Schatten am oberen Rand, damit Bildmarke und Datum stehen */
   .hero-image.mit-verlauf.is-hidden-touch::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-      ellipse 75% 40% at 100% 0%,
-      rgb(0 0 0 / 0.7),
-      rgb(0 0 0 / 0.35) 45%,
-      transparent 100%
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.75),
+      rgb(0 0 0 / 0.6) 90px,
+      transparent 240px
     );
     pointer-events: none;
   }
-  /* sehr breite Logos geben nach, wenn es neben dem Datum eng wird */
-  .hero-logo {
-    flex: 0 1 auto;
-    width: auto;
-  }
   .hero-logo img {
-    width: auto;
-    max-width: 100%;
-    height: var(--logo-hoehe);
-    max-height: none;
     object-position: right center;
   }
-}
-.sticker.box {
-  flex: none;
-  margin: 0;
-  line-height: 1.15;
-  white-space: nowrap;
-  transform: rotate(-4deg);
-}
-/* Termin vorbei: nur noch Info, keine Werbung */
-.sticker.vorbei {
-  transform: none;
-  opacity: 0.75;
+  .hero-datum {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    margin-bottom: 0;
+    padding-right: 1.125rem;
+    border-right: 1px solid currentColor;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  }
+  .hero-datum.dunkel-desktop {
+    color: #1f1f1f;
+    text-shadow: none;
+  }
 }
 </style>

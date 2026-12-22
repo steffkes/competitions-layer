@@ -14,9 +14,11 @@ export default defineAppConfig({
       logo: "/images/logo.svg",
       // Bildausschnitt (background-position): ein Wert oder { mobil, desktop }
       position: "50% 50%",
-      // Dunkler Verlauf hinter dem Logo. Nur, wenn das Foto dort nicht dunkel genug ist:
+      // Dunkler Verlauf hinter Logo und Datum. Nur, wenn das Foto dort nicht dunkel genug ist:
       // README, Abschnitt „Verlauf im Hero“
       verlauf: { mobil: true, desktop: true },
+      // Schrift des Datums: "hell" (weiß) oder "dunkel" für helle Fotos ohne Verlauf
+      schrift: { mobil: "hell", desktop: "hell" },
       // Umschalter zwischen Wettkämpfen derselben Website: { label, to }, leer = keine Tabs
       tabs: [],
     },
