@@ -53,7 +53,7 @@ useCompetitionsHead(props);
     <!-- min-width: 0, sonst kann zu breiter Inhalt (z. B. die Navigation) die Spalte
          und damit die ganze Seite verbreitern -->
     <div class="column" style="min-width: 0">
-      <!-- QR-Code zur Seite (Route /qr-code.svg im Projekt), mobil unten rechts -->
+      <!-- QR-Code zur Seite (Route /qr-code.svg aus dem Layer), mobil unten rechts -->
       <div class="modal" :class="{ 'is-active': activeModal }" @click="activeModal = false">
         <div class="modal-background"></div>
         <div class="modal-content">
