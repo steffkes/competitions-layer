@@ -49,6 +49,7 @@ export default defineAppConfig({
 
     // Partner-Abschnitt über dem Footer, leer = Abschnitt wird nicht gezeigt
     partners: [], // { name, url, logo, size?, class? }
+    partnersOhneLogo: [], // Namen, stehen als Text unter den Logos: „und …“
     partnersTitle: "Die Partner",
     partnersText: "Vielen Dank für eure sportliche Unterstützung!",
   },

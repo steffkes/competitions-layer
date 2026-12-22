@@ -1,23 +1,27 @@
-<!-- Partner-Logos. Daten aus app.config (competition.partners) oder per Prop.
+<!-- Partner-Logos, darunter auf Wunsch Unterstützer ohne Logo als Text.
+     Daten aus app.config (competition.partners, competition.partnersOhneLogo) oder per Prop.
      Anpassen, von leicht zu schwer:
-     1. Daten:     partners in app.config.ts des Projekts
+     1. Daten:     partners und partnersOhneLogo in app.config.ts des Projekts
      2. Slots:     #partner (ein Logo) und #after (nach dem Raster)
      3. Ersetzen:  components/PartnerGrid.vue im Projekt; zum Erweitern
                    import LayerPartnerGrid from "#competitions/components/PartnerGrid.vue" -->
 <script setup>
 const props = defineProps({
   partners: { type: Array, default: undefined },
+  ohneLogo: { type: Array, default: undefined }, // Namen
 });
 
 const config = useAppConfig();
 const liste = computed(() => props.partners ?? config.competition.partners ?? []);
+// Nur zur Liste aus app.config: Wer eigene partners übergibt, gibt auch ohneLogo mit.
+const weitere = computed(
+  () =>
+    props.ohneLogo ?? (props.partners ? [] : (config.competition.partnersOhneLogo ?? [])),
+);
 </script>
 
 <template>
-  <div
-    v-if="liste.length"
-    class="columns is-mobile is-multiline is-vcentered as-grid"
-  >
+  <div v-if="liste.length" class="columns is-mobile is-multiline is-vcentered as-grid">
     <div
       v-for="partner in liste"
       :key="partner.name"
@@ -30,6 +34,9 @@ const liste = computed(() => props.partners ?? config.competition.partners ?? []
         </a>
       </slot>
     </div>
+    <p v-if="weitere.length" class="column is-full has-text-grey">
+      und {{ weitere.join(", ") }}
+    </p>
     <slot name="after" />
   </div>
 </template>
