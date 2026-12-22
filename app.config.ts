@@ -29,7 +29,8 @@ export default defineAppConfig({
       ausfallOhneErstattung: true, // höhere Gewalt: Startgebühr wird einbehalten
     },
 
-    // Teilen-Vorschau (Open Graph / Twitter)
+    // Teilen-Vorschau (Open Graph / Twitter). Wie das Bild aussieht und entsteht:
+    // README, Abschnitt „Vorschaubild“
     og: {
       image: "/og.jpg",
       imageWidth: 1200,

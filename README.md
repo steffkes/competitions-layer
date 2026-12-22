@@ -51,7 +51,7 @@ Projekts stehen, der Layer lädt es, bringt es aber nicht mit.
 | `app.vue` | `<NuxtLayout><NuxtPage /></NuxtLayout>` |
 | `server/routes/qr-code.svg.js` | QR-Code zur Seite, das Gerüst bindet `/qr-code.svg` ein (Paket `qrcode`) |
 | `public/images/hero.jpg`, `public/images/logo.svg` | Bild-Spalte, Pfade änderbar über `competition.hero` |
-| `public/og.jpg` | Vorschaubild beim Teilen, 1200 × 630, änderbar über `competition.og` |
+| `public/og.jpg` | Vorschaubild beim Teilen, 1200 × 630, Aufbau siehe [Vorschaubild](#vorschaubild-ogjpg), Pfad änderbar über `competition.og` |
 | `public/favicon.ico`, `favicon.svg`, `apple-touch-icon.png` | Icons, Pfade fest |
 
 Das Kontaktbild im Footer bringt der Layer mit. Für ein anderes legt das Projekt ein eigenes
@@ -165,6 +165,32 @@ const ziele = [
 
 In der `error.vue` dann ebenfalls `<NuxtLayout name="gabel">`, sonst greift das Standard-Layout.
 
+## Vorschaubild (`og.jpg`)
+
+Das Bild, das beim Teilen eines Links erscheint (WhatsApp, Instagram, Facebook …). Es ist die mobile Bild-Spalte
+aus `CompetitionsHero` im Querformat: Foto, Logo unten links, Datums-Sticker unten rechts. Vorbild ist das
+`og.jpg` von Eskalation Frankfurt.
+
+| | Vorgabe |
+|---|---|
+| **Format** | 1200 × 630 px, JPG, Qualität etwa 85 %, unter 200 KB, Pfad `public/og.jpg` |
+| **Foto** | Das Bild der Bild-Spalte (`competition.hero.image`) oder ein Foto der Strecke, formatfüllend beschnitten. Das Motiv liegt in der Mitte oder oben, die unteren Ecken bleiben ruhig. |
+| **Verlauf** | Schatten aus der Ecke unten links, damit das weiße Logo steht, wie in `CompetitionsHero` mobil: `radial-gradient(ellipse 75% 40% at 0% 100%, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.35) 45%, transparent 100%)` |
+| **Logo** | `competition.hero.logo` (Bildmarke und Schriftzug, weiß), unten links, Abstand je etwa 58 px zum linken und unteren Rand, etwa 460 px breit (höchstens 135 px hoch). Leichter Schatten wie auf der Seite: `drop-shadow(0 2px 8px rgb(0 0 0 / 0.35))` |
+| **Sticker** | Wie auf der Seite: Fläche in `--bulma-primary`, Schrift in `--bulma-primary-invert`, zentriert. Oben der Wochentag in Großbuchstaben, klein; darunter das Datum fett, z. B. „27. Februar 2027“. Beides aus `event.startDate`, auf Deutsch. Etwa 300 × 110 px, leicht abgerundet, um **−4°** gedreht (gegen den Uhrzeigersinn). |
+| **Lage Sticker** | Unten rechts, Abstand etwa 40 px rechts und 50 px unten. Unterkante etwa auf Höhe der Unterkante des Logos. |
+| **Schrift** | Die der Seite (Bulma-Standard, Systemschrift). Sonst kein Text im Bild, Name und Beschreibung zeigt die Vorschau ohnehin daneben. |
+| **Ohne Datum** | Ohne `startDate` kein Sticker, wie auf der Seite. |
+| **Variante Ort** | Für Unterseiten eines Wettkampfs mit mehreren Orten (Beispiel Fire Trail Allgäu, `nesselwang/og.jpg`): statt des Stickers unten rechts der Ortsname, weiß, fett, etwa 50 px hoch, rechtsbündig mit etwa 60 px Abstand zum Rand. Darunter optional eine Zeile zum Ort (z. B. „Alpspitzbahn“), normal, etwa 30 px. Unterkante auf Höhe der Unterkante des Logos. Ist der Grund dort hell, derselbe Verlauf gespiegelt aus der Ecke unten rechts. Das Bild liegt unter dem Pfad der Unterseite, z. B. `public/nesselwang/og.jpg`. |
+
+**So entsteht es:** eine HTML-Seite mit genau 1200 × 630 px bauen, mit Foto, Verlauf, Logo und Sticker wie oben,
+und als JPG abfotografieren (Headless Chrome, Playwright o. Ä.). So stimmen Sticker und Schrift mit der Seite überein.
+Die Hilfsseite gehört nicht ins Repo, nur das fertige `og.jpg`.
+
+**Danach prüfen:** Bild in Originalgröße und klein (etwa 400 px breit) ansehen, Datum gegen `event.js` abgleichen.
+Messenger halten alte Vorschauen lange fest, ein neues Bild greift oft erst nach Tagen oder mit neuem Dateinamen
+(dann `competition.og.image` anpassen).
+
 ## Anpassen, von leicht zu schwer
 
 1. **Einstellung** in der `app.config.ts` des Projekts.
@@ -236,7 +262,8 @@ Eine Liste der Komponenten gibt es hier absichtlich nicht, sie wäre sofort vera
 9. Wiederkehrende oder in sich geschlossene Bausteine in Komponenten ziehen. Erst nachsehen, ob es sie im Layer oder
    in einer Schwesterseite schon gibt, z. B. die `FaktenLeiste` in Eskalation Frankfurt.
 10. Hat das Projekt keine `CLAUDE.md`, eine anlegen, mit diesen Grundregeln: Komponente vor Eigenbau, Bulma vor
-    eigenem CSS, Daten an einer Stelle, Texte nach Styleguide. Die Regeln einer Schwesterseite gelten sonst nicht
+    eigenem CSS, Daten an einer Stelle, Texte nach Styleguide. Dazu den Verweis aufs Vorschaubild: „`og.jpg` nach
+    den Vorgaben im README des Layers, Abschnitt Vorschaubild“. Die Regeln einer Schwesterseite gelten sonst nicht
     automatisch. Vorlage ist die `CLAUDE.md` von Eskalation Frankfurt.
 11. Im Browser prüfen: Handy, etwa 1024 px und breiter, hell und dunkel, Dropdowns, Footer, `/qr-code.svg`,
    Konsole ohne Fehler. Danach mit der bisherigen Live-Seite vergleichen.
