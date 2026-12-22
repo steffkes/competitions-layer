@@ -1,5 +1,6 @@
 <!-- Bild-Spalte: Foto, Bildmarke als h1, Datums-Sticker.
-     Bild und Logo aus app.config (competition.hero), Datum aus event.startDate.
+     Bild, Logo und Verlauf aus app.config (competition.hero), Datum aus event.startDate.
+     Verlauf hinter dem Logo nur, wenn der Kontrast sonst nicht reicht (hero.verlauf.mobil/desktop).
      Ohne Datum kein Sticker. Ab dem Tag nach dem Wettkampf (endDate, sonst startDate)
      bleibt er als Info stehen: grau, gerade, „Zuletzt“ statt Wochentag. -->
 <script setup>
@@ -34,11 +35,16 @@ const sticker = event.startDate
 <template>
   <div class="hero-column" :style="{ '--hero-bild': `url(${hero.image})` }">
     <!-- @ mobile + tablet -->
-    <div class="is-hidden-desktop hero-image" style="min-height: 50vh"></div>
+    <div
+      class="is-hidden-desktop hero-image"
+      :class="{ 'mit-verlauf': hero.verlauf.mobil }"
+      style="min-height: 50vh"
+    ></div>
 
     <!-- @ desktop -->
     <div
       class="is-hidden-touch hero-image"
+      :class="{ 'mit-verlauf': hero.verlauf.desktop }"
       style="position: fixed; width: 42%; height: 100%"
     ></div>
 
@@ -85,7 +91,7 @@ const sticker = event.startDate
 .hero-image.is-hidden-desktop {
   position: relative;
 }
-.hero-image.is-hidden-desktop::after {
+.hero-image.mit-verlauf.is-hidden-desktop::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -140,7 +146,7 @@ const sticker = event.startDate
     gap: calc(var(--inhalt-oben) - var(--nav-mitte) - var(--logo-hoehe) / 2);
   }
   /* weicher Schatten aus der Ecke oben rechts, damit die weiße Bildmarke steht */
-  .hero-image.is-hidden-touch::after {
+  .hero-image.mit-verlauf.is-hidden-touch::after {
     content: "";
     position: absolute;
     inset: 0;

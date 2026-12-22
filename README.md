@@ -124,6 +124,24 @@ export default defineAppConfig({
 }
 ```
 
+#### Verlauf im Hero
+
+Der dunkle Verlauf hinter dem Logo ist eine Hilfe, kein Stilmittel. Er wird nur gebraucht, wenn das Foto an der
+Stelle nicht dunkel genug ist und das Logo sonst zu wenig Kontrast hat. Handy und Desktop getrennt entscheiden,
+das Logo liegt dort auf verschiedenen Stellen des Fotos (mobil unten links, Desktop oben rechts):
+
+```ts
+competition: { hero: { verlauf: { desktop: false } } } // Vorgabe: beide true
+```
+
+- **Ohne Verlauf**, wenn das weiße Logo auch auf den hellen Stellen dahinter mindestens etwa 3:1 Kontrast hat,
+  oder wenn das Logo seinen eigenen Grund mitbringt (z. B. die weiße Scheibe des Münsterturmlaufs).
+- **Mit Verlauf** in allen anderen Fällen, besonders bei hellem Himmel oder unruhigem Motiv.
+- **Leichter oder in Himmelfarbe:** Wirkt das Schwarz auf blauem Himmel wie ein grauer Schleier, in der `app.vue`
+  `background` auf `:root .hero-column .hero-image.mit-verlauf.is-hidden-touch::after` setzen
+  (Beispiel: schachmatt-ulm). Auch dann gilt etwa 3:1.
+- Bei jedem neuen Hero-Bild neu prüfen, bei verschiedenen Breiten: Der Ausschnitt wandert mit.
+
 ### 5. Eine Seite
 
 ```vue
@@ -175,7 +193,7 @@ aus `CompetitionsHero` im Querformat: Foto, Logo unten links, Datums-Sticker unt
 |---|---|
 | **Format** | 1200 × 630 px, JPG, Qualität etwa 85 %, unter 200 KB, Pfad `public/og.jpg` |
 | **Foto** | Das Bild der Bild-Spalte (`competition.hero.image`) oder ein Foto der Strecke, formatfüllend beschnitten. Das Motiv liegt in der Mitte oder oben, die unteren Ecken bleiben ruhig. |
-| **Verlauf** | Schatten aus der Ecke unten links, damit das weiße Logo steht, wie in `CompetitionsHero` mobil: `radial-gradient(ellipse 75% 40% at 0% 100%, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.35) 45%, transparent 100%)` |
+| **Verlauf** | Nur wenn nötig, siehe [Verlauf im Hero](#verlauf-im-hero). Schatten aus der Ecke unten links, damit das weiße Logo steht, wie in `CompetitionsHero` mobil: `radial-gradient(ellipse 75% 40% at 0% 100%, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.35) 45%, transparent 100%)` |
 | **Logo** | `competition.hero.logo` (Bildmarke und Schriftzug, weiß), unten links, Abstand je etwa 58 px zum linken und unteren Rand, etwa 460 px breit (höchstens 135 px hoch). Leichter Schatten wie auf der Seite: `drop-shadow(0 2px 8px rgb(0 0 0 / 0.35))` |
 | **Sticker** | Wie auf der Seite: Fläche in `--bulma-primary`, Schrift in `--bulma-primary-invert`, zentriert. Oben der Wochentag in Großbuchstaben, klein; darunter das Datum fett, z. B. „27. Februar 2027“. Beides aus `event.startDate`, auf Deutsch. Etwa 300 × 110 px, leicht abgerundet, um **−4°** gedreht (gegen den Uhrzeigersinn). Immer in der Primärfarbe, auch wenn die Seite ihn nach dem Termin grau mit „Zuletzt“ zeigt: Das Bild ist statisch. Erst ein dynamisch erzeugtes Vorschaubild könnte den Zustand „Zuletzt“ übernehmen. |
 | **Lage Sticker** | Unten rechts, Abstand etwa 40 px rechts und 50 px unten. Unterkante etwa auf Höhe der Unterkante des Logos. |

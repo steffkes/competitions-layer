@@ -12,6 +12,9 @@ export default defineAppConfig({
     hero: {
       image: "/images/hero.jpg",
       logo: "/images/logo.svg",
+      // Dunkler Verlauf hinter dem Logo. Nur, wenn das Foto dort nicht dunkel genug ist:
+      // README, Abschnitt „Verlauf im Hero“
+      verlauf: { mobil: true, desktop: true },
     },
 
     // Hauptnavigation: { to, label, toEn?, labelEn?, children? }
