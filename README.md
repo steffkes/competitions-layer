@@ -143,6 +143,28 @@ useSeoMeta({ title: "Regeln" }); // der Name des Wettkampfs wird angehängt
 Gibt es die Seite auch auf Englisch, bekommen beide Fassungen dieselbe Angabe. Die Navigation zeigt dann den
 Sprachumschalter: `definePageMeta({ sprachen: { de: "/regeln", en: "/en/rules" } })`
 
+### 6. Gabelseite
+
+Startseite einer Reihe, die nur auf ihre Wettkämpfe verteilt (Beispiel: Eskalation). Das Layout `gabel` bringt
+Meta-Angaben und Footer mit, ohne Bild-Spalte und Navigation. `hero.jpg` und die Route `/qr-code.svg` braucht
+es nicht. Ohne `logo` steht der Name als Text oben.
+
+```vue
+<script setup>
+definePageMeta({ layout: "gabel" });
+const { event, subline } = await useEvent();
+const ziele = [
+  { titel: "Musterstadt", text: "Turm", url: "https://www.example.org", bild: "/images/musterstadt.jpg" },
+];
+</script>
+
+<template>
+  <CompetitionsGabel :event="event" :subline="subline" :ziele="ziele" logo="/images/logo.svg" />
+</template>
+```
+
+In der `error.vue` dann ebenfalls `<NuxtLayout name="gabel">`, sonst greift das Standard-Layout.
+
 ## Anpassen, von leicht zu schwer
 
 1. **Einstellung** in der `app.config.ts` des Projekts.
