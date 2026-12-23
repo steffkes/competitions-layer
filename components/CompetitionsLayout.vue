@@ -18,7 +18,8 @@
 
      Die Navigation erscheint nur mit Inhalt: Einträge (Prop oder app.config),
      Slot nav oder nav-end, oder ein Sprachumschalter auf der Seite.
-     Gibt es nur die Startseite, steht sie bloß am Desktop: mobil entfällt die Zeile samt Burger. -->
+     Gibt es nur die Startseite, entfällt ihr Eintrag (das Logo im Hero führt auch dorthin):
+     ohne Sprachumschalter und Slots fällt dann die ganze Zeile weg. -->
 <script setup>
 const props = defineProps({
   // schema.org-Daten aus event.js (useEvent), auch als JSON-LD ausgegeben
@@ -46,7 +47,7 @@ const hatMehrAlsEintraege = computed(() =>
   Boolean(slots.nav || slots["nav-end"] || route.meta.sprachen),
 );
 const hatNavigation = computed(() => hatMehrAlsEintraege.value || eintraege.value.length > 0);
-// nur die Startseite: mobil kein Burger (das Logo im Hero führt auch dorthin)
+// nur die Startseite und sonst nichts: keine Zeile (das Logo im Hero führt auch dorthin)
 const nurStartseite = computed(
   () =>
     !hatMehrAlsEintraege.value &&
@@ -118,9 +119,9 @@ useCompetitionsHead(props);
         /></a>
 
         <section
-          v-if="hatNavigation"
+          v-if="hatNavigation && !nurStartseite"
           class="section pb-0 nav-section"
-          :class="{ 'nav-versteckt': navVersteckt, 'is-hidden-touch': nurStartseite }"
+          :class="{ 'nav-versteckt': navVersteckt }"
         >
           <div class="container is-max-desktop">
             <slot name="nav">

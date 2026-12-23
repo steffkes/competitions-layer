@@ -8,9 +8,14 @@ const props = defineProps({
 });
 
 const config = useAppConfig();
-const eintraege = computed(
-  () => props.navigation ?? config.competition.navigation ?? [],
-);
+// Nur die Startseite als einziger Eintrag? Dann keiner: ein Menü mit nur
+// „Startseite“ bringt nichts, das Logo im Hero führt auch dorthin.
+const eintraege = computed(() => {
+  const alle = props.navigation ?? config.competition.navigation ?? [];
+  const nurStartseite =
+    alle.length === 1 && alle[0].to === "/" && !alle[0].children;
+  return nurStartseite ? [] : alle;
+});
 
 const route = useRoute();
 const slots = useSlots();
@@ -64,6 +69,7 @@ defineExpose({ aktiveSprache, englisch });
         <SprachWechsel :de="sprachen.de" :en="sprachen.en" :aktiv="aktiveSprache" />
       </div>
       <a
+        v-if="eintraege.length || slots.end"
         role="button"
         class="navbar-burger"
         :class="{ 'is-active': activeNavbar }"
