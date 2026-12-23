@@ -24,6 +24,8 @@ const props = defineProps({
   hero: { type: Object, default: undefined },
   // Navigation statt competition.navigation
   navigation: { type: Array, default: undefined },
+  // mobil unten rechts der unauffällige Knopf, der einen großen QR-Code zur Seite zeigt
+  qrKnopf: { type: Boolean, default: true },
 });
 
 const { competition } = useAppConfig();
@@ -68,7 +70,12 @@ useCompetitionsHead(props);
          und damit die ganze Seite verbreitern -->
     <div class="column" style="min-width: 0">
       <!-- QR-Code zur Seite (Route /qr-code.svg aus dem Layer), mobil unten rechts -->
-      <div class="modal" :class="{ 'is-active': activeModal }" @click="activeModal = false">
+      <div
+        v-if="qrKnopf"
+        class="modal"
+        :class="{ 'is-active': activeModal }"
+        @click="activeModal = false"
+      >
         <div class="modal-background"></div>
         <div class="modal-content">
           <p class="image">
@@ -78,6 +85,7 @@ useCompetitionsHead(props);
         </div>
       </div>
       <a
+        v-if="qrKnopf"
         class="is-hidden-desktop"
         @click="activeModal = true"
         style="position: fixed; right: 0px; bottom: 0px; z-index: 30; padding: 12px 4px 4px 12px"
