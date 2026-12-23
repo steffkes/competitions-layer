@@ -14,7 +14,8 @@
      Am Desktop klebt die Bild-Spalte bis dahin oben und scrollt dann mit weg.
 
      Die Navigation erscheint nur mit Inhalt: Einträge (Prop oder app.config),
-     Slot nav oder nav-end, oder ein Sprachumschalter auf der Seite. -->
+     Slot nav oder nav-end, oder ein Sprachumschalter auf der Seite.
+     Gibt es nur die Startseite, steht sie bloß am Desktop: mobil entfällt die Zeile samt Burger. -->
 <script setup>
 const props = defineProps({
   // schema.org-Daten aus event.js (useEvent), auch als JSON-LD ausgegeben
@@ -36,10 +37,18 @@ const route = useRoute();
 const slots = useSlots();
 
 // ohne Einträge, Slot und Sprachumschalter bliebe nur ein leerer Burger
-const hatNavigation = computed(
+const eintraege = computed(() => props.navigation ?? competition.navigation ?? []);
+const hatMehrAlsEintraege = computed(() =>
+  Boolean(slots.nav || slots["nav-end"] || route.meta.sprachen),
+);
+const hatNavigation = computed(() => hatMehrAlsEintraege.value || eintraege.value.length > 0);
+// nur die Startseite: mobil kein Burger (das Logo im Hero führt auch dorthin)
+const nurStartseite = computed(
   () =>
-    Boolean(slots.nav || slots["nav-end"] || route.meta.sprachen) ||
-    (props.navigation ?? competition.navigation ?? []).length > 0,
+    !hatMehrAlsEintraege.value &&
+    eintraege.value.length === 1 &&
+    eintraege.value[0].to === "/" &&
+    !eintraege.value[0].children,
 );
 const activeModal = ref(false);
 
@@ -102,7 +111,7 @@ useCompetitionsHead(props);
         <section
           v-if="hatNavigation"
           class="section pb-0 nav-section"
-          :class="{ 'nav-versteckt': navVersteckt }"
+          :class="{ 'nav-versteckt': navVersteckt, 'is-hidden-touch': nurStartseite }"
         >
           <div class="container is-max-desktop">
             <slot name="nav">
