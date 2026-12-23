@@ -34,7 +34,7 @@
             v-for="c in competitions"
             :key="c.key"
             :href="c.url"
-            class="media is-align-items-center"
+            class="media is-align-items-center mt-0 pt-0"
             :class="{ 'is-cancelled': c.cancelled }"
           >
             <figure class="media-left image is-48x48">
@@ -179,10 +179,11 @@ const competitions = computed(() =>
   text-decoration: line-through;
   color: #9a9a9a;
 }
-/* mobil: Bulmas media ohne Trennlinie; Abstand nur über margin-bottom (block-spacing), wie die alte kompakte Liste */
+/* mobil: Bulmas media ohne Trennlinie. media-spacing bleibt (Abstand Logo/Name/Datum),
+   den vertikalen Teil davon nehmen mt-0/pt-0 im Markup weg; Zeilenabstand kommt nur
+   aus block-spacing, wie die alte kompakte Liste */
 .liste-mobil .media {
   --bulma-media-border-size: 0;
-  --bulma-media-spacing: 0;
   --bulma-block-spacing: 0.75rem;
 }
 /* Bulmas is-row-gap-6 bringt kein passendes 3rem */
