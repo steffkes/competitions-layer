@@ -3,6 +3,8 @@
 export const useCompetitionsHead = (props) => {
   const { competition } = useAppConfig();
   const route = useRoute();
+  // Seiten unter /en/…: Sprache und Locale englisch (Beschreibung setzt die Seite selbst)
+  const englisch = useEnglisch();
 
   const origin = computed(() => props.origin ?? props.event.url);
   const shareTitle = computed(() =>
@@ -14,7 +16,7 @@ export const useCompetitionsHead = (props) => {
     ogTitle: shareTitle,
     ogDescription: () => props.event.description,
     ogSiteName: () => props.event.name,
-    ogLocale: "de_DE",
+    ogLocale: () => (englisch.value ? "en_GB" : "de_DE"),
     ogUrl: () => origin.value + (route.path === "/" ? "" : route.path),
     ogImage: () => props.event.url + competition.og.image,
     ogImageWidth: competition.og.imageWidth,
@@ -28,7 +30,7 @@ export const useCompetitionsHead = (props) => {
     titleTemplate: (pageTitle) =>
       [pageTitle, props.event.name].filter(Boolean).join(" | "),
     viewport: "width=device-width, initial-scale=1",
-    htmlAttrs: { lang: "de" },
+    htmlAttrs: { lang: () => (englisch.value ? "en" : "de") },
     charset: "utf-8",
     meta: [
       { property: "og:type", content: "website" },

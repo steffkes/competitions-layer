@@ -15,6 +15,8 @@ const props = defineProps({
 });
 
 const { competition } = useAppConfig();
+// Datum auf Seiten unter /en/… englisch ("Saturday · 27 February 2027")
+const englisch = useEnglisch();
 const hero = computed(() => ({ ...competition.hero, ...props.hero }));
 
 // Das Bild ist ein CSS-Hintergrund, den der Browser sonst erst spät entdeckt:
@@ -48,10 +50,17 @@ const termin = computed(() => {
   const mitTag = startDate.length >= 10;
   const mitMonat = startDate.length >= 7;
   const tag = new Date(startDate);
-  const format = (optionen) => tag.toLocaleDateString("de-DE", optionen);
+  const format = (optionen) =>
+    tag.toLocaleDateString(englisch.value ? "en-GB" : "de-DE", optionen);
 
   return {
-    zeile: vorbei ? "Zuletzt" : mitTag ? format({ weekday: "long" }) : null,
+    zeile: vorbei
+      ? englisch.value
+        ? "Last time"
+        : "Zuletzt"
+      : mitTag
+        ? format({ weekday: "long" })
+        : null,
     datum: format({
       day: mitTag ? "numeric" : undefined,
       month: mitMonat ? "long" : undefined,

@@ -35,6 +35,7 @@ const props = defineProps({
 const { competition } = useAppConfig();
 const route = useRoute();
 const slots = useSlots();
+const englisch = useEnglisch();
 
 // ohne Einträge, Slot und Sprachumschalter bliebe nur ein leerer Burger
 const eintraege = computed(() => props.navigation ?? competition.navigation ?? []);
@@ -93,7 +94,10 @@ useCompetitionsHead(props);
           <div class="modal-content">
             <p class="image">
               <!-- gebunden, sonst behandelt Vite die Server-Route als Datei-Import -->
-              <img :src="qrCode" alt="QR-Code zu dieser Seite" />
+              <img
+                :src="qrCode"
+                :alt="englisch ? 'QR code for this page' : 'QR-Code zu dieser Seite'"
+              />
             </p>
           </div>
         </div>
@@ -143,8 +147,12 @@ useCompetitionsHead(props);
           <footer v-if="competition.partners.length" class="section py-0">
             <div class="container is-max-desktop">
               <div class="content">
-                <h2>{{ competition.partnersTitle }}</h2>
-                <p v-if="competition.partnersText">{{ competition.partnersText }}</p>
+                <h2>
+                  {{ (englisch && competition.partnersTitleEn) || competition.partnersTitle }}
+                </h2>
+                <p v-if="competition.partnersText">
+                  {{ (englisch && competition.partnersTextEn) || competition.partnersText }}
+                </p>
 
                 <PartnerGrid class="mt-2" />
               </div>

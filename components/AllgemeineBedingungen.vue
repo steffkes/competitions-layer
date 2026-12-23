@@ -1,10 +1,13 @@
 <!-- Was bei jedem Wettkampf gilt: Ausrüstung, G 26.3, Kameras, Musik, Disqualifikation,
      Startgeld, Haftung. Was zutrifft, schaltet competition.bedingungen in app.config.ts.
      Wertung, Ablauf und Besonderheiten gehören auf die Regeln-Seite des Projekts.
-     Keine Props; der Text nennt bewusst keinen Wettkampf beim Namen. -->
+     Keine Props; der Text nennt bewusst keinen Wettkampf beim Namen.
+     Auf Seiten unter /en/… steht die englische Fassung (AllgemeineBedingungenEn). -->
 <script setup>
 const { atemschutz, team, g26OhnePA, musik, ausfallOhneErstattung } =
   useAppConfig().competition.bedingungen;
+
+const englisch = useEnglisch();
 
 const ohnePA = atemschutz !== "mit";
 const mitPA = atemschutz !== "ohne";
@@ -12,7 +15,8 @@ const beides = ohnePA && mitPA;
 </script>
 
 <template>
-  <div>
+  <AllgemeineBedingungenEn v-if="englisch" />
+  <div v-else>
     <h2 id="ausruestung" class="title is-4">Ausrüstung</h2>
 
     <div class="content">

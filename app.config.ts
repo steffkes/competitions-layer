@@ -52,5 +52,8 @@ export default defineAppConfig({
     partnersOhneLogo: [], // Namen, stehen als Text unter den Logos: „und …“
     partnersTitle: "Die Partner",
     partnersText: "Vielen Dank für eure sportliche Unterstützung!",
+    // dasselbe auf Seiten unter /en/…
+    partnersTitleEn: "Our partners",
+    partnersTextEn: "Many thanks for your sporting support!",
   },
 });

@@ -1,6 +1,6 @@
 <!-- Hauptnavigation mit Dropdowns (mobil per Klick, Desktop per Hover),
      aktive Seite markiert, Sprachumschalter für Seiten mit Gegenstück.
-     Einträge: { to, label, toEn?, labelEn?, children? }
+     Einträge: { to, label, toEn?, labelEn?, children? } – toEn/labelEn gelten auf /en/…
      Slot #end: rechts in der Leiste, z. B. ein Anmelde-Button. -->
 <script setup>
 const props = defineProps({
@@ -43,14 +43,14 @@ const aktiveSprache = computed(
     Object.keys(sprachen.value).find((k) => sprachen.value[k] === route.path),
 );
 
-// auf englischen Seiten: labelEn/toEn
-const englisch = computed(() => aktiveSprache.value === "en");
+// auf englischen Seiten (/en/…): labelEn/toEn, auch in den Dropdowns
+const englisch = useEnglisch();
 const beschriftung = (item) => (englisch.value && item.labelEn) || item.label;
 const ziel = (item) => (englisch.value && item.toEn) || item.to;
 
 const isActive = (item) =>
   item.children
-    ? item.children.some((child) => route.path === child.to)
+    ? item.children.some((child) => route.path === ziel(child))
     : route.path === ziel(item);
 
 defineExpose({ aktiveSprache, englisch });
@@ -101,7 +101,7 @@ defineExpose({ aktiveSprache, englisch });
               <NuxtLink
                 v-for="child in item.children"
                 :key="child.to"
-                :to="child.to"
+                :to="ziel(child)"
                 class="navbar-item"
                 :class="{ 'is-selected': isActive(child) }"
                 >{{ beschriftung(child) }}</NuxtLink

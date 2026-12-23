@@ -12,6 +12,7 @@ const props = defineProps({
 });
 
 const config = useAppConfig();
+const englisch = useEnglisch();
 const liste = computed(() => props.partners ?? config.competition.partners ?? []);
 // Nur zur Liste aus app.config: Wer eigene partners übergibt, gibt auch ohneLogo mit.
 const weitere = computed(
@@ -35,7 +36,7 @@ const weitere = computed(
       </slot>
     </div>
     <p v-if="weitere.length" class="column is-full has-text-grey">
-      und {{ weitere.join(", ") }}
+      {{ englisch ? "and" : "und" }} {{ weitere.join(", ") }}
     </p>
     <slot name="after" />
   </div>

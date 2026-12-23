@@ -51,7 +51,7 @@
           <p class="ursprung">
             <img :src="schanzenlauf" alt="" />
             <span>
-              Alles begann 2023 mit dem
+              {{ englisch ? "It all started in 2023 with the" : "Alles begann 2023 mit dem" }}
               <a href="//www.schanzenlauf-oberstdorf.de"
                 >Schanzenlauf Oberstdorf</a
               >.
@@ -61,7 +61,7 @@
           <p class="ursprung kalender">
             <img :src="firefighterCompetitions" alt="" />
             <span>
-              Gelistet bei
+              {{ englisch ? "Listed on" : "Gelistet bei" }}
               <a href="//firefighter-competitions.gelungen.es"
                 >Firefighter Competitions</a
               >
@@ -92,20 +92,42 @@ const TAG = {
   cancelled: "is-danger is-light",
 };
 
-const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const englisch = useEnglisch();
 
-// "2027-02-27" -> "Sa, 27.02.27" (rein aus dem String, keine Zeitzone im Spiel)
+const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "2027-02-27" -> "Sa, 27.02.27", englisch "Sat, 27 Feb 27"
+// (rein aus dem String, keine Zeitzone im Spiel)
 function datum(iso) {
   const [j, m, t] = iso.split("-").map(Number);
-  const tag = WOCHENTAG[new Date(Date.UTC(j, m - 1, t)).getUTCDay()];
+  const wochentag = new Date(Date.UTC(j, m - 1, t)).getUTCDay();
   const zwei = (n) => String(n).padStart(2, "0");
-  return `${tag}, ${zwei(t)}.${zwei(m)}.${zwei(j % 100)}`;
+  if (englisch.value) return `${WEEKDAY[wochentag]}, ${t} ${MONTH[m - 1]} ${zwei(j % 100)}`;
+  return `${WOCHENTAG[wochentag]}, ${zwei(t)}.${zwei(m)}.${zwei(j % 100)}`;
+}
+
+// "when" ist freier deutscher Text aus den Daten ("Sommer '27"). Die Daten bekommen
+// bewusst kein zweites Feld (andere Seiten prüfen sie gegen das Schema), daher hier
+// die üblichen Wörter; Unbekanntes bleibt, wie es ist.
+const WANN_EN = [
+  ["Auch wieder", "Back in"],
+  ["Irgendwann", "Sometime in"],
+  ["Frühjahr", "Spring"],
+  ["Frühling", "Spring"],
+  ["Sommer", "Summer"],
+  ["Herbst", "Autumn"],
+];
+function wannEnglisch(text) {
+  return WANN_EN.reduce((t, [de, en]) => t.replace(de, en), text);
 }
 
 function label(c) {
-  if (c.status === "cancelled") return "Abgesagt";
+  if (c.status === "cancelled") return englisch.value ? "Cancelled" : "Abgesagt";
   if (c.date) return datum(c.date);
-  return c.when ?? "";
+  if (!c.when) return "";
+  return englisch.value ? wannEnglisch(c.when) : c.when;
 }
 
 const competitions = computed(() =>

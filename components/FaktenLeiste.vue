@@ -52,10 +52,11 @@ defineProps({ fakten: { type: Array, required: true } });
   flex: 1 1 0;
   min-width: min-content;
 }
+/* einzelne Wörter brechen nie, mehrere („Acceptance Run“) dürfen auf schmalen Handys umbrechen */
 .fakten-heading {
   font-size: 12px;
   letter-spacing: 1px;
-  white-space: nowrap;
+  text-wrap: balance;
   color: var(--bulma-text-weak);
 }
 .title {

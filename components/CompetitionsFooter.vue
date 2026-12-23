@@ -4,10 +4,11 @@
       <div class="container is-max-desktop">
         <div class="columns is-mobile">
           <div class="column is-4-mobile is-2-tablet foto-spalte">
-            <img src="/images/stefan.jpg" alt="Bild Stefan Matheis" />
+            <img src="/images/stefan.jpg" :alt="englisch ? 'Photo of Stefan Matheis' : 'Bild Stefan Matheis'" />
           </div>
           <div class="column">
-            <p>Fragen? Anregungen? Presse. Sponsoring.</p>
+            <p v-if="englisch">Questions? Ideas? Press. Sponsorship.</p>
+            <p v-else>Fragen? Anregungen? Presse. Sponsoring.</p>
             <p class="mt-4">
               <strong>Stefan Matheis</strong><br />
               <a :href="'mailto:' + mailAddress" class="kontakt"
@@ -30,13 +31,17 @@
             <figure class="kontakt-qr">
               <img
                 :src="kontaktQr"
-                :alt="`QR-Code: ${event.organizer.name} als Kontakt speichern`"
+                :alt="
+                  englisch
+                    ? `QR code: save ${event.organizer.name} as a contact`
+                    : `QR-Code: ${event.organizer.name} als Kontakt speichern`
+                "
                 class="is-block ml-auto"
                 width="96"
                 height="96"
               />
               <figcaption class="has-text-grey has-text-right is-size-7">
-                Kontakt speichern
+                {{ englisch ? "Save contact" : "Kontakt speichern" }}
               </figcaption>
             </figure>
           </div>
@@ -51,12 +56,12 @@
     <div class="section py-0">
       <div class="container is-max-desktop absender">
         <p>
-          {{ eventName }} ist ein Format von
+          {{ eventName }} {{ englisch ? "is a format by" : "ist ein Format von" }}
           <a href="https://www.gelungen.es" class="gelungenes-wortmarke"
             >Gelungenes</a
           >.
         </p>
-        <a :href="IMPRINT">Impressum</a>
+        <a :href="IMPRINT">{{ englisch ? "Legal notice" : "Impressum" }}</a>
       </div>
     </div>
   </footer>
@@ -81,6 +86,9 @@ const { mail, event, name, liste = true } = defineProps({
 
 // "<Eventname> ist ein Format von Gelungenes" (siehe DACHMARKE.md)
 const eventName = computed(() => name ?? event?.name ?? "Diese Veranstaltung");
+
+// feste Texte auf /en/… auf Englisch
+const englisch = useEnglisch();
 
 const mailAddress = computed(() =>
   (event?.organizer.email ?? mail).replace("mailto:", ""),
