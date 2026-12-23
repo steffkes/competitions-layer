@@ -3,7 +3,8 @@
     class="mt-6 fixed"
     :style="{
       'min-height': '40vh',
-      'background-image': 'url(' + url + ')',
+      '--bild': 'url(' + url + ')',
+      '--bild-mobil': 'url(' + (urlMobil || url) + ')',
       'background-size': 'cover',
       'background-repeat': 'no-repeat',
       'background-position':
@@ -22,6 +23,12 @@
 <style scoped>
 .fixed {
   background-attachment: fixed;
+  background-image: var(--bild-mobil);
+}
+@media screen and (min-width: 1024px) {
+  .fixed {
+    background-image: var(--bild);
+  }
 }
 
 /*
@@ -42,7 +49,13 @@
   }
 }
 
+/* Touch-Geräte (iOS kann es nicht, Android ruckelt beim Scrollen): Bild scrollt mit */
 @supports (-webkit-touch-callout: inherit) {
+  .fixed {
+    background-attachment: scroll;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
   .fixed {
     background-attachment: scroll;
   }
@@ -52,6 +65,8 @@
 <script setup>
 defineProps({
   url: String,
+  // kleinere Fassung fürs Handy und Tablet (unter 1024 px), sonst url
+  urlMobil: { type: String, default: "" },
   position: { type: Object, default: () => ({}) },
   // width / height of the image
   ratio: { type: Number, default: 4 / 3 },
