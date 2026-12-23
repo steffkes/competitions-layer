@@ -193,10 +193,11 @@ const competitions = computed(() =>
     justify-content: flex-start;
   }
 }
-/* ohne Logo: leerer Kreis, durchsichtig mit leichtem Schatten statt weißer Fläche */
+/* ohne Logo: leerer Kreis, durchsichtig mit 1 px sehr heller Linie (wirkt wie ein leichter Schatten) */
 .platzhalter {
   border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  outline: 1px solid rgba(0, 0, 0, 0.07);
+  outline-offset: -1px;
 }
 .platzhalter img {
   visibility: hidden;
