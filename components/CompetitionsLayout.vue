@@ -8,7 +8,10 @@
        <slot />
      </CompetitionsLayout>
 
-     Slots: hero, nav, nav-end, notice, default (Seiteninhalt), partners, footer
+     Slots: hero, nav, nav-end, notice, default (Seiteninhalt), partners, footer, liste
+
+     Die Veranstaltungsliste (Slot liste) steht unter beiden Spalten über die ganze Breite.
+     Am Desktop klebt die Bild-Spalte bis dahin oben und scrollt dann mit weg.
 
      Die Navigation erscheint nur mit Inhalt: Einträge (Prop oder app.config),
      Slot nav oder nav-end, oder ein Sprachumschalter auf der Seite. -->
@@ -59,90 +62,96 @@ useCompetitionsHead(props);
 </script>
 
 <template>
-  <div class="columns is-gapless is-desktop" style="min-height: 100vh">
-    <div class="column is-5-desktop">
-      <slot name="hero">
-        <CompetitionsHero :event="event" :hero="hero" />
-      </slot>
-    </div>
-
-    <!-- min-width: 0, sonst kann zu breiter Inhalt (z. B. die Navigation) die Spalte
-         und damit die ganze Seite verbreitern -->
-    <div class="column" style="min-width: 0">
-      <!-- QR-Code zur Seite (Route /qr-code.svg aus dem Layer), mobil unten rechts -->
-      <div
-        v-if="qrKnopf"
-        class="modal"
-        :class="{ 'is-active': activeModal }"
-        @click="activeModal = false"
-      >
-        <div class="modal-background"></div>
-        <div class="modal-content">
-          <p class="image">
-            <!-- gebunden, sonst behandelt Vite die Server-Route als Datei-Import -->
-            <img :src="qrCode" alt="QR-Code zu dieser Seite" />
-          </p>
-        </div>
+  <div>
+    <div class="columns is-gapless is-desktop mb-0" style="min-height: 100vh">
+      <div class="column is-5-desktop">
+        <slot name="hero">
+          <CompetitionsHero :event="event" :hero="hero" />
+        </slot>
       </div>
-      <a
-        v-if="qrKnopf"
-        class="is-hidden-desktop"
-        @click="activeModal = true"
-        style="position: fixed; right: 0px; bottom: 0px; z-index: 30; padding: 12px 4px 4px 12px"
-        ><img
-          :src="qrCode"
-          alt="QR-Code anzeigen"
-          style="display: block; opacity: 0.1; height: 20px"
-      /></a>
 
-      <section
-        v-if="hatNavigation"
-        class="section pb-0 nav-section"
-        :class="{ 'nav-versteckt': navVersteckt }"
-      >
-        <div class="container is-max-desktop">
-          <slot name="nav">
-            <CompetitionsNav :navigation="navigation">
-              <template v-if="$slots['nav-end']" #end="scope">
-                <slot name="nav-end" v-bind="scope" />
-              </template>
-            </CompetitionsNav>
-          </slot>
+      <!-- min-width: 0, sonst kann zu breiter Inhalt (z. B. die Navigation) die Spalte
+         und damit die ganze Seite verbreitern -->
+      <div class="column" style="min-width: 0">
+        <!-- QR-Code zur Seite (Route /qr-code.svg aus dem Layer), mobil unten rechts -->
+        <div
+          v-if="qrKnopf"
+          class="modal"
+          :class="{ 'is-active': activeModal }"
+          @click="activeModal = false"
+        >
+          <div class="modal-background"></div>
+          <div class="modal-content">
+            <p class="image">
+              <!-- gebunden, sonst behandelt Vite die Server-Route als Datei-Import -->
+              <img :src="qrCode" alt="QR-Code zu dieser Seite" />
+            </p>
+          </div>
         </div>
-      </section>
+        <a
+          v-if="qrKnopf"
+          class="is-hidden-desktop"
+          @click="activeModal = true"
+          style="position: fixed; right: 0px; bottom: 0px; z-index: 30; padding: 12px 4px 4px 12px"
+          ><img
+            :src="qrCode"
+            alt="QR-Code anzeigen"
+            style="display: block; opacity: 0.1; height: 20px"
+        /></a>
 
-      <slot name="notice">
-        <section v-if="competition.notice" class="section pb-0">
+        <section
+          v-if="hatNavigation"
+          class="section pb-0 nav-section"
+          :class="{ 'nav-versteckt': navVersteckt }"
+        >
           <div class="container is-max-desktop">
-            <div class="notification py-4" :class="competition.notice.type">
-              <p class="has-text-weight-bold">{{ competition.notice.title }}</p>
-              <p v-if="competition.notice.text" class="mt-2">
-                {{ competition.notice.text }}
-              </p>
-            </div>
+            <slot name="nav">
+              <CompetitionsNav :navigation="navigation">
+                <template v-if="$slots['nav-end']" #end="scope">
+                  <slot name="nav-end" v-bind="scope" />
+                </template>
+              </CompetitionsNav>
+            </slot>
           </div>
         </section>
-      </slot>
 
-      <slot />
-
-      <slot name="partners">
-        <footer v-if="competition.partners.length" class="section py-0">
-          <div class="container is-max-desktop">
-            <div class="content">
-              <h2>{{ competition.partnersTitle }}</h2>
-              <p v-if="competition.partnersText">{{ competition.partnersText }}</p>
-
-              <PartnerGrid class="mt-2" />
+        <slot name="notice">
+          <section v-if="competition.notice" class="section pb-0">
+            <div class="container is-max-desktop">
+              <div class="notification py-4" :class="competition.notice.type">
+                <p class="has-text-weight-bold">{{ competition.notice.title }}</p>
+                <p v-if="competition.notice.text" class="mt-2">
+                  {{ competition.notice.text }}
+                </p>
+              </div>
             </div>
-          </div>
-        </footer>
-      </slot>
+          </section>
+        </slot>
 
-      <slot name="footer">
-        <CompetitionsFooter :event="event" class="px-6 pb-6" />
-      </slot>
+        <slot />
+
+        <slot name="partners">
+          <footer v-if="competition.partners.length" class="section py-0">
+            <div class="container is-max-desktop">
+              <div class="content">
+                <h2>{{ competition.partnersTitle }}</h2>
+                <p v-if="competition.partnersText">{{ competition.partnersText }}</p>
+
+                <PartnerGrid class="mt-2" />
+              </div>
+            </div>
+          </footer>
+        </slot>
+
+        <slot name="footer">
+          <CompetitionsFooter :event="event" :liste="false" />
+        </slot>
+      </div>
     </div>
+
+    <slot name="liste">
+      <CompetitionsListe />
+    </slot>
   </div>
 </template>
 

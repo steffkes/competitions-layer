@@ -80,9 +80,8 @@ const termin = computed(() => {
 
     <!-- @ desktop -->
     <div
-      class="is-hidden-touch hero-image"
+      class="is-hidden-touch hero-image hero-image-desktop"
       :class="{ 'mit-verlauf': hero.verlauf.desktop }"
-      style="position: fixed; width: 42%; height: 100%"
     ></div>
 
     <!-- Bildmarke + Datum: Desktop oben auf Höhe der Navigation, mobil am unteren Rand des Bilds (über den Tabs) -->
@@ -195,7 +194,14 @@ const termin = computed(() => {
   }
 }
 @media screen and (min-width: 1024px) {
+  /* Die Bild-Spalte klebt oben, solange daneben Inhalt kommt. Darunter läuft die
+     Veranstaltungsliste über die ganze Breite: dort scrollt das Bild mit weg.
+     42vw statt Spaltenbreite (41,67 %), wie bisher beim fixierten Bild (ImageSection rechnet damit). */
   .hero-column {
+    position: sticky;
+    top: 0;
+    width: 42vw;
+    height: 100vh;
     --hero-position: var(--hero-position-desktop);
     --logo-hoehe: 60px;
     --nav-mitte: calc(3rem + 3.25rem / 2);
@@ -204,13 +210,17 @@ const termin = computed(() => {
   }
   /* Bildmarke vertikal mittig zur Navigation (.section oben 3rem, Navbar 3.25rem), rechts am
      Text. Das Datum steht direkt links daneben, mittig zum Logo. */
+  .hero-image-desktop {
+    position: absolute;
+    inset: 0;
+  }
   .hero-brand {
-    position: fixed;
+    position: absolute;
     top: calc(var(--nav-mitte) - var(--logo-hoehe) / 2);
     bottom: auto;
     left: 1.5rem;
     right: auto;
-    width: calc(42% - 3rem);
+    width: calc(100% - 3rem);
     flex-direction: row-reverse;
     align-items: center;
     justify-content: flex-start;

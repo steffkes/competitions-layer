@@ -80,12 +80,12 @@ const ziel = (tab) => {
   background: rgb(0 0 0 / 0.6);
 }
 @media screen and (min-width: 1024px) {
-  /* rechte Kante = Kante der fixierten Bild-Spalte (42 %), Oberkante = erster Absatz
+  /* rechte Kante = Kante der klebenden Bild-Spalte, Oberkante = erster Absatz
      des Inhalts (--inhalt-oben aus CompetitionsHero) */
   .hero-tabs {
-    position: fixed;
+    position: absolute;
     inset: var(--inhalt-oben) auto auto 0;
-    width: 42%;
+    width: 100%;
     justify-content: flex-end;
     pointer-events: none;
   }
