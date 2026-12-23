@@ -17,6 +17,14 @@ const props = defineProps({
 const { competition } = useAppConfig();
 const hero = computed(() => ({ ...competition.hero, ...props.hero }));
 
+// Das Bild ist ein CSS-Hintergrund, den der Browser sonst erst spät entdeckt:
+// vorladen, damit der erste Bildschirm (vor allem mobil) schneller steht
+useHead({
+  link: [
+    () => ({ rel: "preload", as: "image", href: hero.value.image, fetchpriority: "high" }),
+  ],
+});
+
 // position: ein Wert für beide Ansichten oder { mobil, desktop }
 const position = (ansicht) =>
   typeof hero.value.position === "string"
@@ -67,7 +75,7 @@ const termin = computed(() => {
     <div
       class="is-hidden-desktop hero-image"
       :class="{ 'mit-verlauf': hero.verlauf.mobil }"
-      style="min-height: 50vh"
+      style="min-height: 40svh"
     ></div>
 
     <!-- @ desktop -->

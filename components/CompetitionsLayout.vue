@@ -37,6 +37,20 @@ const hatNavigation = computed(
     (props.navigation ?? competition.navigation ?? []).length > 0,
 );
 const activeModal = ref(false);
+
+// mobil: Navigation klebt oben, beim Runterscrollen weg, beim Hochscrollen wieder da
+// (nicht bei offenem Menü und nicht ganz oben)
+const navVersteckt = ref(false);
+let letztesY = 0;
+function nachScroll() {
+  const y = window.scrollY;
+  if (Math.abs(y - letztesY) < 8) return;
+  const menuOffen = document.querySelector(".navbar-menu.is-active");
+  navVersteckt.value = !menuOffen && y > letztesY && y > 200;
+  letztesY = y;
+}
+onMounted(() => window.addEventListener("scroll", nachScroll, { passive: true }));
+onBeforeUnmount(() => window.removeEventListener("scroll", nachScroll));
 const qrCode = "/qr-code.svg";
 
 useCompetitionsHead(props);
@@ -66,14 +80,18 @@ useCompetitionsHead(props);
       <a
         class="is-hidden-desktop"
         @click="activeModal = true"
-        style="position: fixed; right: 0px; bottom: 0px; z-index: 30"
+        style="position: fixed; right: 0px; bottom: 0px; z-index: 30; padding: 12px 4px 4px 12px"
         ><img
           :src="qrCode"
           alt="QR-Code anzeigen"
-          style="opacity: 0.1; height: 20px; margin: 10px"
+          style="display: block; opacity: 0.1; height: 20px"
       /></a>
 
-      <section v-if="hatNavigation" class="section pb-0">
+      <section
+        v-if="hatNavigation"
+        class="section pb-0 nav-section"
+        :class="{ 'nav-versteckt': navVersteckt }"
+      >
         <div class="container is-max-desktop">
           <slot name="nav">
             <CompetitionsNav :navigation="navigation">
@@ -119,3 +137,26 @@ useCompetitionsHead(props);
     </div>
   </div>
 </template>
+
+<style>
+/* mobil: schmale Kopfzeile, die oben klebt; Abstände der Abschnitte etwas enger */
+@media screen and (max-width: 1023px) {
+  .nav-section {
+    position: sticky;
+    top: 0;
+    z-index: 31;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem !important;
+    background: var(--bulma-scheme-main);
+    transition: transform 0.25s ease;
+  }
+  .nav-section.nav-versteckt {
+    transform: translateY(-100%);
+  }
+}
+@media screen and (max-width: 768px) {
+  .section {
+    --bulma-section-padding: 2rem 1.5rem;
+  }
+}
+</style>
