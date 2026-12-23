@@ -165,9 +165,12 @@ defineExpose({ aktiveSprache, englisch });
 }
 
 /* 1024–1215 px: die Inhaltsspalte ist hier am schmalsten (Bild-Spalte 42 %),
-   daher engere Abstände, damit Einträge, Sprachwechsel und Button in eine Zeile passen */
+   daher engere Abstände, damit Einträge, Sprachwechsel und Button in eine Zeile passen.
+   Nur die Leiste selbst: Einträge im Dropdown behalten Bulmas Abstand, sonst klebt
+   der längste am rechten Rand */
 @media screen and (min-width: 1024px) and (max-width: 1215px) {
-  .navbar-item:not(.has-dropdown),
+  .navbar-start > .navbar-item:not(.has-dropdown),
+  .navbar-end > .navbar-item,
   .navbar-link {
     padding-left: 0.375rem;
     padding-right: 0.375rem;
