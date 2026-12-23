@@ -5,17 +5,18 @@
   <footer class="footer p-0">
     <section class="section">
       <div class="container is-max-desktop liste-container">
-        <div id="events" class="grid mb-6">
+        <!-- Desktop/Tablet: große Kacheln im Bulma-Grid -->
+        <div id="events" class="grid mb-6 is-hidden-mobile">
           <div
             v-for="c in competitions"
-            :key="c.name.join(' ')"
+            :key="c.key"
             class="cell has-text-centered"
             :class="{ 'is-cancelled': c.cancelled }"
             style="justify-self: center"
           >
             <component :is="c.url ? 'a' : 'div'" :href="c.url" class="name">
               <figure class="image is-128x128">
-                <img :src="c.logo" :alt="c.alt ?? 'Logo ' + c.name.join(' ')" />
+                <img :src="c.logo" :alt="c.alt" />
               </figure>
 
               <span v-for="part in c.name" :key="part">{{ part }}</span>
@@ -24,6 +25,26 @@
               c.label
             }}</span>
           </div>
+        </div>
+
+        <!-- Handy: kompakte Liste aus Bulma-media (Logo, Name, Datum rechts) -->
+        <div class="is-hidden-tablet mb-5">
+          <component
+            :is="c.url ? 'a' : 'div'"
+            v-for="c in competitions"
+            :key="c.key"
+            :href="c.url"
+            class="media is-align-items-center"
+            :class="{ 'is-cancelled': c.cancelled }"
+          >
+            <figure class="media-left image is-48x48">
+              <img :src="c.logo" :alt="c.alt" />
+            </figure>
+            <div class="media-content name">{{ c.name.join(" ") }}</div>
+            <div v-if="c.label" class="media-right">
+              <span class="tag" :class="c.tag">{{ c.label }}</span>
+            </div>
+          </component>
         </div>
 
         <div class="meta">
@@ -90,6 +111,8 @@ function label(c) {
 const competitions = computed(() =>
   data.value.map((c) => ({
     ...c,
+    key: c.name.join(" "),
+    alt: c.alt ?? "Logo " + c.name.join(" "),
     logo: c.logo ?? platzhalter,
     cancelled: c.status === "cancelled",
     tag: TAG[c.status] ?? "",
@@ -147,52 +170,18 @@ const competitions = computed(() =>
     justify-content: flex-start;
   }
 }
-#events .is-cancelled img {
+.is-cancelled img {
   filter: grayscale(1);
   opacity: 0.35;
 }
-#events .is-cancelled .name span {
+.is-cancelled .name,
+.is-cancelled .name span {
   text-decoration: line-through;
   color: #9a9a9a;
 }
-/* Bulmas is-row-gap-6 wäre !important und ließe sich mobil nicht überschreiben */
+/* Bulmas is-row-gap-6 bringt kein passendes 3rem */
 #events.grid {
   row-gap: 3rem;
-}
-/* mobil: kompakte Liste (Logo klein, Name, Datum rechts) statt großer Kacheln */
-@media screen and (max-width: 768px) {
-  #events.grid {
-    grid-template-columns: 1fr;
-    row-gap: 0.75rem;
-  }
-  #events .cell {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    justify-self: stretch !important;
-    text-align: left !important;
-  }
-  #events .name {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    column-gap: 0.25em;
-    flex: 1;
-    min-width: 0;
-  }
-  #events .name .image {
-    width: 48px;
-    height: 48px;
-    flex: none;
-    margin-right: 0.5rem;
-  }
-  #events .name span {
-    display: inline;
-  }
-  #events .tag {
-    flex: none;
-    margin-top: 0 !important;
-  }
 }
 /* am Desktop über die ganze Breite: Kacheln in einer Reihe statt mehrerer, braucht weniger Höhe */
 @media screen and (min-width: 1024px) {
