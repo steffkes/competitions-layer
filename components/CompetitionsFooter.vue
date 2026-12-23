@@ -3,7 +3,7 @@
     <section class="section pb-0">
       <div class="container is-max-desktop">
         <div class="columns is-mobile">
-          <div class="column is-4-mobile is-2-tablet">
+          <div class="column is-4-mobile is-2-tablet foto-spalte">
             <img src="/images/stefan.jpg" alt="Bild Stefan Matheis" />
           </div>
           <div class="column">
@@ -64,7 +64,7 @@
   <footer class="footer p-0">
     <section class="section">
       <div class="container is-max-desktop">
-        <div id="events" class="grid is-row-gap-6 mb-6">
+        <div id="events" class="grid mb-6">
           <div
             v-for="c in competitions"
             :key="c.name.join(' ')"
@@ -208,6 +208,13 @@ const mailDomain = computed(() => mailAddress.value.split("@")[1]);
   display: inline-flex;
   gap: 0.4em;
 }
+/* sehr schmale Handys (unter 375 px): Foto kleiner, sonst ragt die Mail-Domain über den Rand */
+@media screen and (max-width: 374px) {
+  .foto-spalte {
+    flex: none;
+    width: 25%;
+  }
+}
 .nowrap {
   white-space: nowrap;
 }
@@ -289,5 +296,44 @@ const mailDomain = computed(() => mailAddress.value.split("@")[1]);
 #events .is-cancelled .name span {
   text-decoration: line-through;
   color: #9a9a9a;
+}
+/* Bulmas is-row-gap-6 wäre !important und ließe sich mobil nicht überschreiben */
+#events.grid {
+  row-gap: 3rem;
+}
+/* mobil: kompakte Liste (Logo klein, Name, Datum rechts) statt großer Kacheln */
+@media screen and (max-width: 768px) {
+  #events.grid {
+    grid-template-columns: 1fr;
+    row-gap: 0.75rem;
+  }
+  #events .cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    justify-self: stretch !important;
+    text-align: left !important;
+  }
+  #events .name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 0.25em;
+    flex: 1;
+    min-width: 0;
+  }
+  #events .name .image {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    margin-right: 0.5rem;
+  }
+  #events .name span {
+    display: inline;
+  }
+  #events .tag {
+    flex: none;
+    margin-top: 0 !important;
+  }
 }
 </style>
