@@ -28,7 +28,7 @@
         </div>
 
         <!-- Handy: kompakte Liste aus Bulma-media (Logo, Name, Datum rechts) -->
-        <div class="is-hidden-tablet mb-5">
+        <div class="liste-mobil is-hidden-tablet mb-5">
           <component
             :is="c.url ? 'a' : 'div'"
             v-for="c in competitions"
@@ -178,6 +178,12 @@ const competitions = computed(() =>
 .is-cancelled .name span {
   text-decoration: line-through;
   color: #9a9a9a;
+}
+/* mobil: Bulmas media ohne Trennlinie; Abstand nur über margin-bottom (block-spacing), wie die alte kompakte Liste */
+.liste-mobil .media {
+  --bulma-media-border-size: 0;
+  --bulma-media-spacing: 0;
+  --bulma-block-spacing: 0.75rem;
 }
 /* Bulmas is-row-gap-6 bringt kein passendes 3rem */
 #events.grid {
