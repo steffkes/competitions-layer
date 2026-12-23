@@ -3,3 +3,25 @@
    die Stylesheets laden. So überschreibt ein Projekt Variablen (--bulma-primary-*)
    und Klassen (.button) ohne Spezifitäts-Tricks. */
 @import url("bulma/css/bulma.css") layer(bulma);
+
+/* Links in der Akzentfarbe der Seite (--bulma-primary-*) statt Bulma-Blau.
+   Text-Links dunkler, damit sie auf Weiß lesbar bleiben; eine Seite kann
+   --bulma-link-on-scheme-l selbst setzen, wenn ihr Akzent das braucht. */
+:root {
+  --bulma-link-h: var(--bulma-primary-h);
+  --bulma-link-s: var(--bulma-primary-s);
+  --bulma-link-l: var(--bulma-primary-l);
+  --bulma-link-on-scheme-l: 36%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bulma-link-on-scheme-l: 65%;
+  }
+}
+
+/* große Bildschirme (ab 1408 px): Grundschrift 18 statt 16 px, Handy und Tablet unverändert */
+@media screen and (min-width: 1408px) {
+  html {
+    font-size: 18px;
+  }
+}

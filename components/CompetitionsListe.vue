@@ -15,7 +15,7 @@
             style="justify-self: center"
           >
             <component :is="c.url ? 'a' : 'div'" :href="c.url" class="name">
-              <figure class="image is-128x128">
+              <figure class="image is-128x128" :class="{ platzhalter: c.platzhalter }">
                 <img :src="c.logo" :alt="c.alt" />
               </figure>
 
@@ -37,7 +37,7 @@
             class="media is-align-items-center mt-0 pt-0"
             :class="{ 'is-cancelled': c.cancelled }"
           >
-            <figure class="media-left image is-48x48">
+            <figure class="media-left image is-48x48" :class="{ platzhalter: c.platzhalter }">
               <img :src="c.logo" :alt="c.alt" />
             </figure>
             <div class="media-content name">{{ c.name.join(" ") }}</div>
@@ -136,6 +136,7 @@ const competitions = computed(() =>
     key: c.name.join(" "),
     alt: c.alt ?? "Logo " + c.name.join(" "),
     logo: c.logo ?? platzhalter,
+    platzhalter: !c.logo,
     cancelled: c.status === "cancelled",
     tag: TAG[c.status] ?? "",
     label: label(c),
@@ -192,6 +193,14 @@ const competitions = computed(() =>
     justify-content: flex-start;
   }
 }
+/* ohne Logo: leerer Kreis, durchsichtig mit leichtem Schatten statt weißer Fläche */
+.platzhalter {
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.platzhalter img {
+  visibility: hidden;
+}
 .is-cancelled img {
   filter: grayscale(1);
   opacity: 0.35;
@@ -216,6 +225,13 @@ const competitions = computed(() =>
 @media screen and (min-width: 1024px) {
   .liste-container {
     max-width: none;
+  }
+}
+/* ab 1408 px ist die Grundschrift 18 px: Spaltenbreite in px festhalten, sonst
+   rutscht bei 1440 px die letzte Kachel in eine zweite Reihe */
+@media screen and (min-width: 1408px) {
+  #events.grid {
+    --bulma-grid-column-min: 144px;
   }
 }
 </style>
