@@ -53,7 +53,7 @@ defineProps({ fakten: { type: Array, required: true } });
   min-width: min-content;
 }
 .fakten-heading {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
   white-space: nowrap;
   color: var(--bulma-text-weak);
@@ -69,7 +69,7 @@ defineProps({ fakten: { type: Array, required: true } });
 }
 .fakten-sub {
   margin-top: 0.4rem;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--bulma-text-weak);
 }
 </style>
