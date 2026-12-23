@@ -118,6 +118,10 @@ const termin = computed(() => {
     </div>
 
     <CompetitionsTabs v-if="hero.tabs?.length" :tabs="hero.tabs" />
+
+    <!-- Slot hero-unten aus CompetitionsLayout: positioniert sich selbst (am Desktop relativ
+         zur klebenden Bild-Spalte) -->
+    <slot />
   </div>
 </template>
 

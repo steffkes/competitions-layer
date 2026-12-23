@@ -8,7 +8,10 @@
        <slot />
      </CompetitionsLayout>
 
-     Slots: hero, nav, nav-end, notice, default (Seiteninhalt), partners, footer, liste
+     Slots: hero, hero-unten, nav, nav-end, notice, default (Seiteninhalt), partners, footer, liste
+
+     hero-unten landet in der Bild-Spalte (CompetitionsHero) und scrollt am Desktop mit ihr,
+     z. B. eine Anmelde-Leiste am unteren Bildrand.
 
      Die Veranstaltungsliste (Slot liste) steht unter beiden Spalten über die ganze Breite.
      Am Desktop klebt die Bild-Spalte bis dahin oben und scrollt dann mit weg.
@@ -76,7 +79,9 @@ useCompetitionsHead(props);
     <div class="columns is-gapless is-desktop mb-0" style="min-height: 100vh">
       <div class="column is-5-desktop">
         <slot name="hero">
-          <CompetitionsHero :event="event" :hero="hero" />
+          <CompetitionsHero :event="event" :hero="hero">
+            <slot name="hero-unten" />
+          </CompetitionsHero>
         </slot>
       </div>
 
