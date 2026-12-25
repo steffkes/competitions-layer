@@ -114,6 +114,22 @@ export default defineAppConfig({
 }
 ```
 
+**Eine Akzentfarbe, sonst nichts:** Die drei Werte oben sind die einzige Stelle, an der die Akzentfarbe
+steht. Alle weiteren Töne werden daraus abgeleitet, nie als fester Wert in Seiten oder Komponenten
+(Stefans Regel, Dez 2026). Bewährt hat sich (Eskalation Frankfurt, `layouts/default.vue`):
+
+```css
+:root {
+  --akzent: hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-l));
+  --akzent-hover: hsl(var(--bulma-primary-h) var(--bulma-primary-s) calc(var(--bulma-primary-l) - 9%));
+  --akzent-text: hsl(var(--bulma-primary-h) var(--bulma-primary-s) 34%); /* Schrift auf hellem Grund */
+}
+@media (prefers-color-scheme: dark) {
+  :root { --akzent-text: var(--akzent); }
+}
+/* Transparenz: hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-l) / 0.12) */
+```
+
 #### Verlauf im Hero
 
 Der dunkle Verlauf hinter Logo und Datum ist eine Hilfe, kein Stilmittel. Er wird nur gebraucht, wenn das Foto an der
